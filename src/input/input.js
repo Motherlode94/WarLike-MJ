@@ -1,0 +1,55 @@
+// Clavier (touches physiques : WASD = ZQSD en AZERTY), manette (Gamepad API) et tactile multitouch.
+const NAMES = ['l', 'r', 'd', 'jump', 'slide', 'act', 'dance', 'pause'];
+const KEY = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowDown: 'd', KeyS: 'd', Space: 'jump', ArrowUp: 'jump', KeyW: 'jump',
+  ShiftLeft: 'slide', ShiftRight: 'slide', KeyV: 'slide', KeyX: 'act', KeyE: 'act', KeyC: 'dance', KeyF: 'dance', Escape: 'pause', KeyP: 'pause' };
+
+export function createInput(doc, win) {
+  const kb = {}, touch = {}, pad = {}, held = {}, pressed = {}, prev = {};
+  win.addEventListener('keydown', (e) => { const n = KEY[e.code]; if (n) { kb[n] = 1; e.preventDefault(); } });
+  win.addEventListener('keyup', (e) => { const n = KEY[e.code]; if (n) kb[n] = 0; });
+  win.addEventListener('blur', () => { for (const n of NAMES) kb[n] = touch[n] = 0; });
+
+  doc.querySelectorAll('[data-b]').forEach((b) => {
+    const n = b.dataset.b;
+    const on = (e) => { e.preventDefault(); touch[n] = 1; b.classList.add('on'); };
+    const off = (e) => { e.preventDefault(); touch[n] = 0; b.classList.remove('on'); };
+    b.addEventListener('pointerdown', on);
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => b.addEventListener(t, off));
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+  const stick = doc.getElementById('stick'), knob = doc.getElementById('knob');
+  if (stick) {
+    let id = null;
+    const move = (e) => {
+      if (e.pointerId !== id) return;
+      const r = stick.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
+      touch.l = dx < -14 ? 1 : 0; touch.r = dx > 14 ? 1 : 0; touch.d = dy > 22 ? 1 : 0;
+      const m = Math.min(1, 30 / (Math.hypot(dx, dy) || 1));
+      knob.style.transform = `translate(${dx * m}px,${dy * m}px)`;
+    };
+    const end = (e) => { if (e.pointerId !== id) return; id = null; touch.l = touch.r = touch.d = 0; knob.style.transform = ''; };
+    stick.addEventListener('pointerdown', (e) => { e.preventDefault(); id = e.pointerId; try { stick.setPointerCapture(id); } catch (x) {} move(e); });
+    stick.addEventListener('pointermove', move);
+    ['pointerup', 'pointercancel'].forEach((t) => stick.addEventListener(t, end));
+  }
+  function pollPad() {
+    for (const n of NAMES) pad[n] = 0;
+    const pads = win.navigator.getGamepads ? win.navigator.getGamepads() : [];
+    for (const g of pads) {
+      if (!g) continue;
+      const b = (i) => g.buttons[i] && g.buttons[i].pressed;
+      if (g.axes[0] < -0.4 || b(14)) pad.l = 1;
+      if (g.axes[0] > 0.4 || b(15)) pad.r = 1;
+      if (g.axes[1] > 0.5 || b(13)) pad.d = 1;
+      if (b(0)) pad.jump = 1; if (b(1)) pad.slide = 1; if (b(2)) pad.act = 1; if (b(3)) pad.dance = 1; if (b(9)) pad.pause = 1;
+    }
+  }
+  return {
+    // À appeler une fois par pas de simulation : pressed ne vaut vrai que sur le pas où la touche s'enfonce.
+    sample() {
+      pollPad();
+      for (const n of NAMES) { const cur = !!(kb[n] || touch[n] || pad[n]); pressed[n] = cur && !prev[n]; prev[n] = cur; held[n] = cur; }
+      return { held, pressed };
+    },
+  };
+}

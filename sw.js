@@ -1,5 +1,5 @@
 // Cache hors ligne. Changer CACHE à chaque version pour forcer la mise à jour.
-const CACHE = 'warlike-groove-v0.1.0';
+const CACHE = 'warlike-groove-v0.2.0';
 const ASSETS = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg', 'src/main.js', 'src/core/config.js', 'src/input/input.js',
   'src/physics/physics.js', 'src/ai/guard.js', 'src/level/club.js', 'src/player/player.js', 'src/render/sprites.js', 'src/render/renderer.js',
   'src/audio/audio.js', 'src/save/save.js', 'src/ui/ui.js'];

@@ -2,7 +2,8 @@ import { T, VW, DT, VERSION } from './core/config.js';
 import { createInput } from './input/input.js';
 import { buildClub } from './level/club.js';
 import { makePlayer, updatePlayer } from './player/player.js';
-import { makeGuard, updateGuard, canSee } from './ai/guard.js';
+import { makeGuard, updateGuard, canSee, distract } from './ai/guard.js';
+import { solidAt } from './physics/physics.js';
 import { createRenderer } from './render/renderer.js';
 import { audio } from './audio/audio.js';
 import { load, store } from './save/save.js';
@@ -14,7 +15,7 @@ const save = load(storage);
 const input = createInput(document, window);
 const renderer = createRenderer($('cv'), document);
 const game = { state: 'menu', level: null, p: null, guards: [], cams: [], cam: { x: 0, px: 0 }, time: 0, score: 0, lives: 3, tapes: 0, cp: -1,
-  alarms: 0, flash: 0, lights: save.settings.lights };
+  alarms: 0, flash: 0, lights: save.settings.lights, disc: null, ring: 0, ringX: 0, ringY: 0 };
 let toastT = 0;
 const say = (t) => { $('toast').textContent = t; $('toast').hidden = false; toastT = 1.8; };
 
@@ -24,7 +25,7 @@ function loadLevel() {
   game.guards = game.level.guards.map(makeGuard);
   game.cams = game.level.cams.map((c, i) => ({ ...c, ph: i * 1.7, ang: Math.PI / 2, aw: 0, cool: 0, sees: false }));
   game.p = makePlayer(game.level.spawn.x, game.level.spawn.y);
-  game.time = 0; game.tapes = 0; game.cp = -1; game.alarms = 0; game.cam.x = game.cam.px = 0;
+  game.time = 0; game.tapes = 0; game.cp = -1; game.alarms = 0; game.disc = null; game.ring = 0; game.cam.x = game.cam.px = 0;
 }
 function newGame() { game.score = 0; game.lives = 3; loadLevel(); start(); }
 function start() { game.state = 'play'; ui.hide(); audio.unlock(save.settings); audio.music(true); }
@@ -72,7 +73,22 @@ function simulate(inp, dt) {
     if (g && (g.state === 'groove' || (g.state !== 'alert' && (pc - g.x - 6) * g.dir < 0))) { g.state = 'stun'; g.timer = 10; g.aw = 0; game.score += 50; audio.sfx('ko'); renderer.burst(g.x + 6, g.y + 6, '#ffd23f', 8); say('Garde assommé +50'); }
     else if (g) say('Seulement de dos');
     else if (!L.switchOn && Math.hypot(L.sw.x - pc, L.sw.y - p.y - p.h / 2) < 22) { L.switchOn = L.doorOpen = true; audio.sfx('door'); say('Porte de service ouverte'); }
+    else if (!game.disc && !p.hidden) {
+      if (p.groove >= 15) { p.groove -= 15; game.disc = { x: pc + p.face * 6, y: p.y + 4, vx: p.face * 170, vy: -150 }; audio.sfx('jump2'); }
+      else { audio.sfx('no'); say('Pas assez de groove'); }
+    }
   }
+  const dk = game.disc;
+  if (dk) {                                    // le disque retombe, fait du bruit et attire les gardes proches
+    dk.vy += 600 * dt; dk.x += dk.vx * dt; dk.y += dk.vy * dt;
+    if (solidAt(L, Math.floor(dk.x / T), Math.floor(dk.y / T))) {
+      dk.x -= dk.vx * dt; dk.y -= dk.vy * dt;
+      const n = distract(game.guards, dk.x, dk.y, 110);
+      game.ring = 1; game.ringX = dk.x; game.ringY = dk.y; game.disc = null; audio.sfx('ko'); renderer.burst(dk.x, dk.y, '#ff4fa3', 8);
+      say(n ? n + ' garde' + (n > 1 ? 's' : '') + ' attiré' + (n > 1 ? 's' : '') + ' par le bruit' : 'Le disque tombe dans le vide');
+    }
+  }
+  if (game.ring > 0) game.ring -= dt * 2;
   const gev = {};
   for (const g of game.guards) updateGuard(g, L, p, dt, gev);
   if (gev.alarm) { game.alarms++; audio.sfx('alarm'); say('Repéré !'); }

@@ -49,3 +49,23 @@ test('un garde charmé ou assommé ne voit rien puis se réveille', () => {
   for (let i = 0; i < 40; i++) updateGuard(g, L, p, DT, {});
   assert.notEqual(g.state, 'groove');
 });
+
+import { distract } from '../src/ai/guard.js';
+import { updatePlayer, NOISE } from '../src/player/player.js';
+test('courir dans le dos d\'un garde l\'alerte par le bruit, avancer accroupi non', () => {
+  for (const [held, expectHeard] of [[{ r: 1 }, true], [{ r: 1, d: 1 }, false]]) {
+    const { L, g } = setup(); g.x = 16 * T; g.dir = 1; g.a = g.b = 16 * T; g.timer = 99;   // garde immobile, dos au joueur
+    const p = makePlayer(12 * T, floorY);
+    let heard = false;
+    for (let i = 0; i < 40; i++) { updatePlayer(p, { held, pressed: {} }, L, DT, {}); updateGuard(g, L, p, DT, {}); if (g.aw > 0) heard = true; }
+    assert.equal(heard, expectHeard, JSON.stringify(held));
+    assert.notEqual(g.state, 'alert', 'le bruit seul ne déclenche pas l\'alerte');
+  }
+  assert.ok(NOISE.land > NOISE.run);
+});
+test('un disque lancé attire les gardes proches et laisse les autres', () => {
+  const L = buildClub(), gs = L.guards.map(makeGuard);
+  const n = distract(gs, gs[0].x + 60, 13 * T, 110);
+  assert.equal(n, 1); assert.equal(gs[0].state, 'investigate'); assert.equal(gs[1].state, 'patrol');
+  gs[0].state = 'stun'; assert.equal(distract(gs, gs[0].x, 13 * T, 110), 0);
+});

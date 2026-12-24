@@ -57,6 +57,14 @@ function slidePose(s, c) {
   s.add(5, 25, 5, 2, c.top2); s.add(15, 22, 6, 4, c.legs);
   s.add(20, 22, 3, 5, c.shoe); s.add(22, 22, 1, 5, c.sole, true);
 }
+function crouchPose(s, c, k) {
+  s.add(6 + k, 26, 4, 2, c.shoe); s.add(14 - k, 26, 4, 2, c.shoe);
+  s.add(7 + k, 24, 4, 2, c.legs); s.add(13 - k, 24, 4, 2, c.legs);
+  s.add(8, 21, 8, 4, c.top); s.add(8, 23, 8, 1, c.trim, true); s.add(14, 21, 2, 4, c.top2, true);
+  s.add(9, 16, 6, 5, c.skin); s.add(13, 17, 1, 2, c.eye, true); s.add(12, 17, 1, 1, '#ffffff', true);
+  s.add(8, 13, 8, 3, c.hair); s.add(8, 13, 8, 1, c.hairL, true); s.add(7, 17, 2, 3, c.phones);
+  s.add(16, 21, 2, 4, c.top); s.add(16, 24, 2, 2, c.skin, true);
+}
 function downPose(s, c) {
   s.add(2, 22, 16, 6, c.top); s.add(2, 26, 16, 2, c.top2, true); s.add(9, 22, 1, 4, c.trim, true);
   s.add(18, 21, 5, 6, c.skin); s.add(18, 21, 5, 1, c.hair, true); s.add(19, 24, 3, 1, c.eye, true);
@@ -70,6 +78,8 @@ const FRAMES = [
   ['jump', (s) => body(s, { l1: [-1, 2], l2: [2, 3], a1: [0, 0, 1], a2: [0, 0, 1] }, DEX)],
   ['fall', (s) => body(s, { l1: [-2, 0], l2: [2, 1], a1: [-2, -2, 0], a2: [2, -2, 0] }, DEX)],
   ['slide', (s) => slidePose(s, DEX)],
+  ['crouch0', (s) => crouchPose(s, DEX, 0)],
+  ['crouch1', (s) => crouchPose(s, DEX, 1)],
   ['dance0', (s) => body(s, { l1: [-3, 0], l2: [3, 0], a1: [0, 0, 1], a2: [1, 1, 0] }, DEX)],
   ['dance1', (s) => body(s, { face: 1, l1: [-2, 0], l2: [2, 0] }, DEX)],
   ['dance2', (s) => body(s, { bob: 1, l1: [-1, 0], l2: [1, 2], a1: [-1, 1, 0], a2: [0, 0, 1] }, DEX)],

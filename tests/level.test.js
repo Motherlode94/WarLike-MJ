@@ -49,3 +49,19 @@ test('la porte de service bloque puis laisse passer', () => {
   L.doorOpen = true; play(p, L, [[120, 'r']]);
   assert.ok(p.x > 58 * T);
 });
+
+test('accroupi, on passe sous le passage bas et on se relève de l\'autre côté', () => {
+  const L = buildClub(), p = makePlayer(22 * T, 13 * T - 28);
+  play(p, L, [[5], [260, 'r,d'], [10]]);
+  assert.ok(p.x > 27 * T, 'x=' + p.x); assert.equal(p.crouch, false); assert.equal(p.h, 28);
+});
+test('on ne se relève pas sous un plafond bas', () => {
+  const L = buildClub(), p = makePlayer(22 * T, 13 * T - 28);
+  play(p, L, [[5], [85, 'r,d'], [20]]);
+  assert.ok(p.x > 24 * T && p.x < 27 * T, 'x=' + p.x); assert.equal(p.crouch, true);
+});
+test('les passerelles de la zone finale s\'enchaînent', () => {
+  const L = buildClub(), p = makePlayer(79 * T, 10 * T - 28);
+  play(p, L, [[5], [1, 'r', 'jump'], [45, 'r'], [30]]);
+  assert.equal(p.y + p.h, 7 * T, 'y=' + (p.y + p.h) + ' x=' + p.x);
+});

@@ -128,11 +128,14 @@ export function createRenderer(cv, doc) {
       // Dex
       const x = p.px + (p.x - p.px) * alpha, y = p.py + (p.y - p.py) * alpha;
       if (!(p.inv > 0 && Math.floor(time * 20) % 2)) {
-        const f = p.inv > 1.2 ? 'hurt' : p.sliding ? 'slide' : p.dance > 0 ? 'dance' + (Math.floor((1.1 - p.dance) * 8) % 4)
+        const f = p.inv > 1.2 ? 'hurt' : p.sliding ? 'slide' : p.crouch ? 'crouch' + (p.vx ? Math.floor(p.run) % 2 : 0) : p.dance > 0 ? 'dance' + (Math.floor((1.1 - p.dance) * 8) % 4)
           : !p.ground ? (p.vy < 0 ? 'jump' : 'fall') : p.vx ? 'run' + (Math.floor(p.run) % 4) : 'idle' + (Math.floor(time * 2) % 2);
         g.globalAlpha = p.hidden ? 0.4 : 1; sprite(f, x, y, p.w, p.h, p.face < 0); g.globalAlpha = 1;
         if (p.hidden) for (let i = 0; i < 3; i++) R(g, Math.round(x) - 5 + i * 8, floor - 32, 4, 32, '#9c2a50');
       }
+      const dk = game.disc;
+      if (dk) { R(g, Math.round(dk.x) - 4, Math.round(dk.y) - 2, 8, 4, '#150c22'); R(g, Math.round(dk.x) - 3, Math.round(dk.y) - 1, 6, 2, '#3a3350'); R(g, Math.round(dk.x) - 1, Math.round(dk.y) - 1, 2, 2, '#ff4fa3'); }
+      if (game.ring > 0) { g.globalAlpha = game.ring; g.strokeStyle = '#ffd23f'; g.beginPath(); g.arc(game.ringX, game.ringY, (1 - game.ring) * 110, 0, 7); g.stroke(); g.globalAlpha = 1; }
       // grille du conduit (premier plan) et particules
       for (let ty = 2; ty < 4; ty++) for (let tx = 56; tx < 58; tx++) { g.globalAlpha = 0.82; R(g, tx * T, ty * T, T, T, '#2a1b3d'); g.globalAlpha = 1; for (let i = 0; i < 4; i++) R(g, tx * T, ty * T + 2 + i * 4, T, 1, '#4a3570'); }
       for (const q of pool) if (q.live > 0) { g.globalAlpha = Math.min(1, q.live / q.max * 1.5); R(g, Math.round(q.x), Math.round(q.y), 2, 2, q.c); }

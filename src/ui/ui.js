@@ -8,9 +8,9 @@ export function createUI(doc, handlers) {
   const btn = (act, label, main) => `<button type="button" data-act="${act}"${main ? ' class="main"' : ''}>${label}</button>`;
   const screens = {
     menu: (s) => `<h2>WarLike Groove</h2><p class="tag">Club Minuit · infiltration en rythme</p>
-      <p>Dex doit récupérer les 8 bandes volées et quitter le club par la sortie des artistes, sans se faire prendre.</p>
+      <p>Dex doit récupérer les 8 bandes volées et quitter le club par la sortie des artistes, sans se faire prendre. Courir s'entend : accroupis-toi près des gardes.</p>
       <div class="col">${btn('play', 'Nouvelle partie', 1)}${btn('records', 'Records')}${btn('settings', 'Paramètres')}${btn('help', 'Commandes')}</div>
-      <p class="tag">v0.1.0${s.best ? ' · record ' + s.best : ''}</p>`,
+      <p class="tag">v0.2.0${s.best ? ' · record ' + s.best : ''}</p>`,
     records: (s) => `<h2>Records</h2><p>Meilleur score : <b>${s.best || '—'}</b><br>Meilleur temps : <b>${s.bestTime ? fmtTime(s.bestTime) : '—'}</b><br>
       Niveau terminé : <b>${s.cleared ? 'oui' : 'pas encore'}</b><br>Passage secret : <b>${s.secretFound ? 'trouvé' : 'pas encore'}</b></p><div class="col">${btn('back', 'Retour', 1)}</div>`,
     settings: (s) => `<h2>Paramètres</h2>
@@ -20,8 +20,8 @@ export function createUI(doc, handlers) {
       <div class="col">${btn('fullscreen', 'Plein écran')}${btn('back', 'Retour', 1)}</div>`,
     help: () => `<h2>Commandes</h2><p class="keys">
       <b>Bouger</b> flèches ou A/D · manche · joystick tactile<br><b>Sauter (deux fois en l'air)</b> Espace · bouton A<br>
-      <b>Glisser sous un obstacle</b> Maj · bouton B<br><b>Se cacher derrière un rideau</b> bas<br>
-      <b>Assommer de dos, actionner</b> X · bouton X<br><b>Danser pour charmer les gardes (40 de groove)</b> C · bouton Y<br><b>Pause</b> Échap · Start</p>
+      <b>Glisser sous un obstacle</b> Maj · bouton B<br><b>Se cacher derrière un rideau, s'accroupir ailleurs</b> bas<br>
+      <b>Assommer de dos, actionner, sinon lancer un disque (15 de groove)</b> X · bouton X<br><b>Danser pour charmer les gardes (40 de groove)</b> C · bouton Y<br><b>Pause</b> Échap · Start</p>
       <div class="col">${btn('back', 'Retour', 1)}</div>`,
     pause: () => `<h2>Pause</h2><div class="col">${btn('resume', 'Reprendre', 1)}${btn('settings', 'Paramètres')}${btn('help', 'Commandes')}${btn('quit', 'Menu principal')}</div>`,
     over: (s, d) => `<h2>Rideau !</h2><p>Dex s'est fait sortir du club. Score : <b>${d.score}</b>.</p><div class="col">${btn('play', 'Recommencer', 1)}${btn('quit', 'Menu principal')}</div>`,

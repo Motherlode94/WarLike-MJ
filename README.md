@@ -19,16 +19,20 @@ Puis ouvrir http://localhost:8080. Ajouter `?fps` à l'adresse pour afficher le 
 | Bouger | flèches ou A / D | manche ou croix | joystick |
 | Sauter, double saut | Espace | A | SAUT |
 | Glisser sous un obstacle | Maj | B | GLISSE |
-| Se cacher derrière un rideau | bas | bas | joystick vers le bas |
-| Assommer de dos, actionner | X | X | K.O. |
+| Se cacher derrière un rideau, s'accroupir ailleurs | bas | bas | joystick vers le bas |
+| Assommer de dos, actionner, sinon lancer un disque (15 de groove) | X | X | ACTION |
 | Danser (40 de groove) | C | Y | DANSE |
 | Pause | Échap | Start | bouton II |
 
-## Contenu de la v0.1.0
+## Contenu de la v0.2.0
+
+- Accroupissement : avancer lentement et sans bruit, passer sous les obstacles bas.
+- Ouïe des gardes : courir, glisser ou retomber de haut près d'eux éveille leur soupçon.
+- Disque à lancer : son bruit attire les gardes proches à l'endroit où il tombe.
 
 - Menu principal, records, paramètres, commandes, pause, fin de partie et résultats.
 - Niveau 1 complet, « Club Minuit » : trois zones, deux passages bas, une porte de service avec interrupteur, un conduit secret, deux repères de reprise, une sortie.
-- Dex : marche, course, saut, double saut, chute, glissade, danse, dégâts.
+- Dex : marche, course, saut, double saut, chute, glissade, accroupissement, danse, dégâts.
 - Gardes à états (ronde, soupçon, enquête, alerte, charmé, assommé), cônes de vision coupés par les murs, caméras qui appellent les gardes.
 - Danse qui charme les gardes proches, jauge de groove, neutralisation non létale.
 - Score, santé, vies, bonus de temps, bonus fantôme, bande d'or secrète.
@@ -62,10 +66,12 @@ npm test
 
 | Type | État |
 | --- | --- |
-| Automatisés (Node, 21 tests) : collisions, glissade, sauts, vision et états des gardes, intégrité du niveau, sauvegarde | exécutés, tous réussis |
-| Navigateur émulé (Chromium sans écran, 900 × 560) : chargement, lancement d'une partie, déplacement, 60 images par seconde | une exécution, sans erreur de script |
+| Automatisés (Node, 26 tests) : collisions, glissade, accroupissement, sauts, vision, ouïe et états des gardes, distraction, intégrité du niveau, sauvegarde | exécutés, tous réussis |
+| Navigateur émulé, PC (Chromium sans écran, 900 × 560) : chargement, lancement d'une partie, déplacement, 60 images par seconde | une exécution en v0.1.0, sans erreur de script |
+| Navigateur émulé, téléphone en portrait (412 × 800, tactile simulé) : joystick maintenu et bouton ACTION appuyés en même temps, accroupissement | une exécution en v0.2.0, sans erreur de script |
 | Appareils physiques (téléphone Android, tablette, manette réelle) | **non faits** |
-| Tactile, manette, mode hors ligne, installation PWA | codés, **non vérifiés** |
+| Manette, mode paysage tactile, mode hors ligne, installation PWA | codés, **non vérifiés** |
+| Niveau joué de bout en bout par une personne | **non fait** |
 
 ## Déploiement Cloudflare Pages (offre gratuite)
 

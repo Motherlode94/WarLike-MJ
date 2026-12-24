@@ -30,6 +30,16 @@ function walk(g, level, speed, dt) {
   if (!hasFloor || boxHits(level, nx, g.y, g.w, g.h)) return false;
   g.x = nx; g.walk += dt * speed * 0.2; return true;
 }
+// Un bruit en (x, y) attire les gardes disponibles dans le rayon r ; renvoie leur nombre.
+export function distract(guards, x, y, r) {
+  let n = 0;
+  for (const g of guards) {
+    if (g.state === 'stun' || g.state === 'groove' || g.state === 'alert') continue;
+    if (Math.hypot(g.x + g.w / 2 - x, g.y + g.h - y) > r) continue;
+    g.state = 'investigate'; g.tx = x; g.timer = 0; g.aw = Math.max(g.aw, 0.3); n++;
+  }
+  return n;
+}
 // États : patrol, suspect, investigate, alert, stun, groove. ev.alarm / ev.hit sont levés pour le jeu.
 export function updateGuard(g, level, p, dt, ev) {
   g.px = g.x;
@@ -42,7 +52,12 @@ export function updateGuard(g, level, p, dt, ev) {
   g.sees = canSee(level, e.x, e.y, e.ang, VISION.half, VISION.range, p);
   const pc = p.x + p.w / 2, gc = g.x + g.w / 2;
   if (g.sees) { g.aw = Math.min(1, g.aw + (Math.abs(pc - gc) < 44 ? 3 : 1.3) * dt); g.tx = pc; g.lost = 0; }
-  else if (g.state !== 'alert') g.aw = Math.max(0, g.aw - 0.3 * dt);
+  else if (p.noise > 0 && !p.hidden && g.state !== 'alert' && Math.hypot(pc - gc, p.y + p.h - g.y - g.h) < p.noise) {
+    // Ouïe : un bruit proche éveille le soupçon sans jamais suffire à déclencher l'alerte.
+    g.tx = pc; g.heard = true;
+    if (p.noise >= 90) { g.aw = Math.max(g.aw, 0.5); g.state = 'investigate'; g.timer = 0; }
+    else g.aw = Math.min(0.9, g.aw + 1.5 * dt);
+  } else if (g.state !== 'alert') g.aw = Math.max(0, g.aw - 0.3 * dt);
   if (g.aw >= 1 && g.state !== 'alert') { g.state = 'alert'; ev.alarm = true; }
 
   if (g.state === 'patrol') {

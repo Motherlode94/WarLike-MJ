@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.7.0
+
+- Niveau 5 « Studio 9 », tapis roulants.
+- Second thème musical pour les niveaux 4 et 5.
+- 44 tests automatisés.
+
 ## 0.6.0
 
 - Conseils en jeu au premier niveau.

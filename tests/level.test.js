@@ -7,7 +7,8 @@ import { updateMovers } from '../src/physics/physics.js';
 import { buildMetro, laserOn, laserHits } from '../src/level/metro.js';
 import { buildManor } from '../src/level/manor.js';
 import { makeGhost, updateGhost, banish } from '../src/ai/ghost.js';
-const ALL = [buildClub, buildStreet, buildMetro, buildManor];
+import { buildStudio } from '../src/level/studio.js';
+const ALL = [buildClub, buildStreet, buildMetro, buildManor, buildStudio];
 import { boxHits, solidAt } from '../src/physics/physics.js';
 import { makePlayer, updatePlayer } from '../src/player/player.js';
 
@@ -144,4 +145,14 @@ test('manoir : un spectre blesse au contact, pas un joueur caché, et la danse l
   assert.equal(banish([g], g.x, g.y, 120), 1); ev = {}; updateGhost(g, p, DT, ev); assert.equal(ev.hit, undefined);
   for (let i = 0; i < 60 * 7; i++) updateGhost(g, makePlayer(0, 0), DT, {});
   assert.ok(g.away <= 0, 'il revient');
+});
+
+test('studio : un tapis roulant pousse Dex immobile, sans bruit, et freine celui qui remonte', () => {
+  const L = buildStudio(), b = L.belts[0], p = makePlayer(12 * T, 13 * T - 28);
+  play(p, L, [[5]]); const x0 = p.x; play(p, L, [[30]]);
+  assert.ok(p.x < x0 - 15, 'poussé vers la gauche de ' + (x0 - p.x)); assert.equal(p.noise, 0); assert.equal(p.vx, 0);
+  const x1 = p.x; play(p, L, [[30, 'r']]); const gain = p.x - x1;
+  assert.ok(gain > 10 && gain < 40, 'avance ralentie : ' + gain);
+  const q = makePlayer(2 * T, 13 * T - 28); play(q, L, [[5]]); const y0 = q.x; play(q, L, [[30]]); assert.equal(q.x, y0, 'hors du tapis, rien ne bouge');
+  assert.ok(b.x1 > b.x0);
 });

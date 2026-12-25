@@ -1,7 +1,7 @@
 // Cache hors ligne. Changer CACHE à chaque version pour forcer la mise à jour.
-const CACHE = 'warlike-groove-v0.6.0';
+const CACHE = 'warlike-groove-v0.7.0';
 const ASSETS = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'src/main.js', 'src/core/config.js', 'src/input/input.js',
-  'src/physics/physics.js', 'src/ai/guard.js', 'src/ai/boss.js', 'src/level/club.js', 'src/level/street.js', 'src/level/metro.js', 'src/level/manor.js', 'src/ai/ghost.js', 'src/player/player.js', 'src/render/sprites.js', 'src/render/renderer.js',
+  'src/physics/physics.js', 'src/ai/guard.js', 'src/ai/boss.js', 'src/level/club.js', 'src/level/street.js', 'src/level/metro.js', 'src/level/manor.js', 'src/level/studio.js', 'src/ai/ghost.js', 'src/player/player.js', 'src/render/sprites.js', 'src/render/renderer.js',
   'src/audio/audio.js', 'src/save/save.js', 'src/ui/ui.js'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

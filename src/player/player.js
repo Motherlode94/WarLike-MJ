@@ -62,7 +62,11 @@ export function updatePlayer(p, inp, level, dt, ev) {
   p.buf -= dt;
   p.vy = Math.min(p.vy + PH.g * dt, PH.maxFall);
   const wasAir = !p.ground, fall = p.vy, bottom = p.y + p.h;
+  // Tapis roulant : il pousse Dex tant qu'il a les pieds dessus (la poussée n'est pas un bruit de course).
+  const belt = p.ground && (level.belts || []).find((b) => Math.abs(bottom - b.y) < 2 && p.x + p.w / 2 > b.x0 && p.x + p.w / 2 < b.x1);
+  const own = p.vx; if (belt) p.vx += belt.speed;
   moveBody(level, p, dt);
+  if (belt && p.vx) p.vx = own;
   if (!p.ground) landOnMovers(level, p, bottom); else p.on = null;
   if (p.ground) {
     p.coy = 0.09; p.jumps = 0;

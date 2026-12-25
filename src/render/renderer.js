@@ -7,6 +7,7 @@ const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 const THEMES = {
   club: { wall: '#2a1b3d', mortar: '#1c1130', hi: '#3a2754', top: '#6b4fa0', beams: true },
   street: { wall: '#27304f', mortar: '#182038', hi: '#36426a', top: '#8fa0d8', beams: false },
+  metro: { wall: '#1f3d44', mortar: '#142a30', hi: '#2d555e', top: '#9ad8d0', beams: false },
 };
 const canvas = (doc, w, h) => { const c = doc.createElement('canvas'); c.width = w; c.height = h; return c; };
 
@@ -20,6 +21,13 @@ function farLayer(doc, theme) {
       const x = i * 34, h = 50 + ((i * 37) % 6) * 14; R(g, x, VH - 16 - h, 30, h, '#141a3a');
       for (let j = 0; j < 6; j++) if ((i * 5 + j * 3) % 4 === 0) R(g, x + 5 + (j % 3) * 8, VH - 10 - h + 8 + Math.floor(j / 3) * 14, 3, 4, '#ffd27a');
     }
+    return c;
+  }
+  if (theme === 'metro') {                      // tunnel : voûtes, câbles, feux de signalisation
+    grad.addColorStop(0, '#07151a'); grad.addColorStop(1, '#12303a'); g.fillStyle = grad; g.fillRect(0, 0, 400, VH);
+    for (let i = 0; i < 5; i++) { R(g, i * 80, 16, 6, 192, '#0c2228'); R(g, i * 80 + 6, 16, 2, 192, '#183a44'); g.strokeStyle = '#183a44'; g.beginPath(); g.arc(i * 80 + 43, 90, 37, Math.PI, 0); g.stroke(); }
+    R(g, 0, 60, 400, 1, '#2d555e'); R(g, 0, 66, 400, 1, '#1a3a44'); R(g, 0, 150, 400, 10, '#0c2228'); R(g, 0, 150, 400, 2, '#ffd23f');
+    [[30, 100, '#ff5a4d'], [190, 104, '#2fd6c3'], [350, 98, '#ffd23f']].forEach(([x, y, col]) => { R(g, x - 2, y - 2, 7, 7, '#07151a'); R(g, x, y, 3, 3, col); });
     return c;
   }
   grad.addColorStop(0, '#160c28'); grad.addColorStop(1, '#2b1244'); g.fillStyle = grad; g.fillRect(0, 0, 400, VH);
@@ -41,6 +49,11 @@ function midLayer(doc, theme) {
     g.globalAlpha = 0.85; R(g, 100, 132, 2, 30, '#ff4fa3'); R(g, 106, 132, 2, 20, '#2fd6c3'); R(g, 300, 124, 40, 2, '#ffd23f'); R(g, 300, 130, 26, 2, '#ff4fa3'); g.globalAlpha = 1;
     return c;
   }
+  if (theme === 'metro') {                      // piliers du quai et bancs
+    for (let i = 0; i < 4; i++) { R(g, i * 100 + 40, 16, 14, 192, '#0a1c22'); R(g, i * 100 + 36, 16, 22, 6, '#0a1c22'); R(g, i * 100 + 36, 196, 22, 12, '#0a1c22'); R(g, i * 100 + 42, 30, 2, 160, '#14323a'); }
+    R(g, 120, 188, 40, 4, '#0a1c22'); R(g, 124, 192, 3, 16, '#0a1c22'); R(g, 153, 192, 3, 16, '#0a1c22');
+    return c;
+  }
   R(g, 0, 176, 400, 32, D);
   [[20, 150, 26, 58], [150, 134, 30, 74], [300, 146, 24, 62]].forEach(([x, y, w, h]) => {
     R(g, x, y, w, h, D); R(g, x + 2, y + 2, w - 4, 1, '#2a1b3d');
@@ -57,6 +70,8 @@ function tileLayer(doc, level) {
     if (t === TILE.WALL || t === TILE.VENT) {
       if (ty === level.h - 1 && street) {       // chaussée
         R(g, x, y, T, T, '#2a2a38'); R(g, x, y, T, 2, '#6a6f90'); R(g, x, y + 2, T, 1, '#1a1a26'); if (tx % 2) R(g, x + 3, y + 8, 10, 2, '#ffd23f');
+      } else if (ty === level.h - 1 && level.theme === 'metro') {   // quai
+        R(g, x, y, T, T, '#3a4a50'); R(g, x, y, T, 3, '#ffd23f'); R(g, x, y + 3, T, 1, '#8a6a10'); R(g, x + 7, y + 4, 1, 12, '#2a383d');
       } else if (ty === level.h - 1) {          // piste de danse
         R(g, x, y, T, T, tx % 2 ? '#3b2a63' : '#4a2f7a'); R(g, x + 2, y + 4, 12, 10, tx % 2 ? '#463374' : '#573a8c');
         R(g, x, y, T, 2, '#ff4fa3'); R(g, x, y + 2, T, 1, '#7a2a5c');
@@ -82,7 +97,8 @@ function tileLayer(doc, level) {
 
 export function createRenderer(cv, doc) {
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
-  const atlas = buildAtlas(doc), bossAtlas = buildBossAtlas(doc);
+  let atlas = buildAtlas(doc, 'scene');
+  const bossAtlas = buildBossAtlas(doc);
   let tiles = null, far = null, mid = null, special = [];
   const pool = Array.from({ length: 80 }, () => ({ live: 0 }));       // particules réutilisées (object pooling)
   const blit = (a, cw, ch, name, x, y, w, h, flip) => {
@@ -99,6 +115,7 @@ export function createRenderer(cv, doc) {
   const cassette = (x, y, c) => { R(g, x - 6, y - 4, 12, 8, '#150c22'); R(g, x - 5, y - 3, 10, 6, c); R(g, x - 4, y - 2, 8, 2, '#ff4fa3'); R(g, x - 3, y + 1, 2, 2, '#150c22'); R(g, x + 1, y + 1, 2, 2, '#150c22'); };
 
   return {
+    setOutfit(name) { atlas = buildAtlas(doc, name); },
     setLevel(level) {
       tiles = tileLayer(doc, level); far = farLayer(doc, level.theme); mid = midLayer(doc, level.theme); special = [];
       for (let ty = 0; ty < level.h; ty++) for (let tx = 0; tx < level.w; tx++) { const t = tileAt(level, tx, ty); if (t === TILE.DOOR || t === TILE.VENT) special.push([tx, ty, t]); }
@@ -143,12 +160,18 @@ export function createRenderer(cv, doc) {
         R(g, mx - 1, my - 1, m.w + 2, 8, '#150c22'); R(g, mx, my, m.w, 6, '#8a8fb0'); R(g, mx, my, m.w, 1, '#ffffff');
         for (let i = 0; i < m.w; i += 8) R(g, mx + i, my + 3, 4, 3, '#ffd23f');
       }
+      for (const l of level.lasers || []) {      // faisceaux laser
+        R(g, l.x - 3, l.y0 - 2, 6, 3, '#150c22'); R(g, l.x - 3, l.y1 - 1, 6, 3, '#150c22');
+        if (((time + l.ph) % 3) < 1.8) { g.globalAlpha = 0.25; R(g, l.x - 2, l.y0, 5, l.y1 - l.y0, '#ff5a4d'); g.globalAlpha = 1; R(g, l.x, l.y0, 1, l.y1 - l.y0, l.cool > 0 ? '#ffffff' : '#ff5a4d'); }
+        else if (((time + l.ph) % 3) > 2.6) { g.globalAlpha = 0.3; R(g, l.x, l.y0, 1, l.y1 - l.y0, '#ff5a4d'); g.globalAlpha = 1; }
+      }
       for (const t of level.tapes) if (t.on) cassette(t.x, t.y + Math.round(Math.sin(time * 4 + t.x) * 2), '#f2ead8');
       if (level.gold && level.gold.on) cassette(level.gold.x, level.gold.y + Math.round(Math.sin(time * 4) * 2), '#ffd23f');
       for (const n of level.notes) if (n.on) { const y = n.y + Math.round(Math.sin(time * 5 + n.x) * 2); R(g, n.x - 3, y + 1, 4, 3, '#2fd6c3'); R(g, n.x, y - 5, 1, 7, '#2fd6c3'); R(g, n.x + 1, y - 5, 3, 2, '#2fd6c3'); }
       for (const m of cams) cone(level, m.x, m.y, m.ang, 0.28, 104, m.sees);
       for (const q of guards) if (q.state !== 'stun' && q.state !== 'groove') { const e = eyeOf(q); cone(level, e.x, e.y, e.ang, VISION.half, VISION.range, q.sees || q.state === 'alert'); }
-      for (const m of cams) { R(g, m.x - 6, m.y - 4, 12, 6, '#150c22'); R(g, m.x - 5, m.y - 3, 10, 4, '#c9c2e8'); R(g, m.x - 1 + Math.round(Math.cos(m.ang) * 3), m.y + 1, 3, 3, m.sees ? '#ff5a4d' : '#ffd23f'); }
+      for (const m of cams) { if (m.ax != null) { R(g, m.x - 8, m.y - 7, 16, 2, Math.floor(time * 20) % 2 ? '#c9c2e8' : '#6a6f90'); R(g, m.x - 1, m.y - 6, 2, 3, '#150c22'); }
+        R(g, m.x - 6, m.y - 4, 12, 6, '#150c22'); R(g, m.x - 5, m.y - 3, 10, 4, '#c9c2e8'); R(g, m.x - 1 + Math.round(Math.cos(m.ang) * 3), m.y + 1, 3, 3, m.sees ? '#ff5a4d' : '#ffd23f'); }
       g.font = '8px "Press Start 2P", monospace'; g.textAlign = 'center';
       for (const q of guards) {
         const x = q.px + (q.x - q.px) * alpha;

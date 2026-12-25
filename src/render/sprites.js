@@ -70,8 +70,14 @@ function downPose(s, c) {
   s.add(18, 21, 5, 6, c.skin); s.add(18, 21, 5, 1, c.hair, true); s.add(19, 24, 3, 1, c.eye, true);
   s.add(0, 23, 3, 5, c.legs);
 }
+// Tenues de Dex : variantes de palette.
+export const OUTFITS = {
+  scene: { label: 'Scène', need: null },
+  nuit: { label: 'Nuit', need: 'unlocked', top: '#3b2f8c', top2: '#261e63', trim: '#2fd6c3', legs: '#1a1a2e', shoe: '#2fd6c3', hair: '#ff4fa3', hairL: '#ffc1de', phones: '#ffd23f' },
+  or: { label: 'Or', need: 'secretFound', top: '#e8b923', top2: '#a87f10', trim: '#fff6c9', legs: '#f2ead8', shoe: '#e8b923', hair: '#f2ead8', hairL: '#ffffff', phones: '#2fd6c3' },
+};
 const R = [[[-3, 0], [3, 1]], [[-1, 2], [1, 0]], [[3, 1], [-3, 0]], [[1, 0], [-1, 2]]];
-const FRAMES = [
+const makeFrames = (DEX) => [
   ['idle0', (s) => body(s, {}, DEX)],
   ['idle1', (s) => body(s, { bob: 1 }, DEX)],
   ...R.map((l, i) => ['run' + i, (s) => body(s, { l1: l[0], l2: l[1], bob: i % 2, a1: [l[1][0] > 0 ? 1 : -1, 0, 0], a2: [l[0][0] > 0 ? 1 : -1, 0, 0] }, DEX)]),
@@ -116,7 +122,8 @@ export function buildBossAtlas(doc) {
   BOSS_FRAMES.forEach(([name, k, mode], i) => { const s = sheet(); bossPose(s, k, mode); s.flush(g, i * BOSS_W + 1, 3); idx[name] = i; });
   return { img, idx };
 }
-export function buildAtlas(doc) {
+export function buildAtlas(doc, outfit) {
+  const FRAMES = makeFrames({ ...DEX, ...(OUTFITS[outfit] || {}) });
   const img = doc.createElement('canvas');
   img.width = CELL_W * FRAMES.length; img.height = CELL_H;
   const g = img.getContext('2d'), idx = {};

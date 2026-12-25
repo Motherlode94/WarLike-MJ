@@ -4,7 +4,8 @@ import { T, DT } from '../src/core/config.js';
 import { buildClub } from '../src/level/club.js';
 import { buildStreet } from '../src/level/street.js';
 import { updateMovers } from '../src/physics/physics.js';
-const ALL = [buildClub, buildStreet];
+import { buildMetro, laserOn, laserHits } from '../src/level/metro.js';
+const ALL = [buildClub, buildStreet, buildMetro];
 import { boxHits, solidAt } from '../src/physics/physics.js';
 import { makePlayer, updatePlayer } from '../src/player/player.js';
 
@@ -92,4 +93,26 @@ test('l\'entrée de l\'arène se franchit en glissant', () => {
   const L = buildStreet(), p = makePlayer(76 * T, 13 * T - 28);
   play(p, L, [[5], [1, 'r', 'slide'], [200, 'r']]);
   assert.ok(p.x > 80 * T, 'x=' + p.x);
+});
+
+test('un laser ne déclenche que lorsqu\'il est allumé et réellement traversé', () => {
+  const L = buildMetro(), l = L.lasers[0], body = { x: l.x - 5, y: 13 * T - 28, w: 10, h: 28 };
+  assert.equal(laserOn(l, 0), true); assert.equal(laserOn(l, 2), false);
+  assert.equal(laserHits(l, 0, body), true); assert.equal(laserHits(l, 2, body), false);
+  assert.equal(laserHits(l, 0, { ...body, x: l.x + 20 }), false);
+  assert.equal(laserHits(l, 0, { ...body, y: 4 * T }), false, 'au-dessus du faisceau');
+  for (const z of L.lasers) assert.ok(z.y1 > z.y0);
+});
+test('métro : l\'élévateur mène à la passerelle de l\'interrupteur', () => {
+  const L = buildMetro(), p = makePlayer(50 * T + 10, 13 * T - 28);
+  let rode = false;
+  for (let i = 0; i < 900 && !(p.on && p.y + p.h <= 4 * T + 1); i++) { play(p, L, [[1, '', !p.on && p.ground && i % 30 === 0 ? 'jump' : '']]); if (p.on) rode = true; }
+  assert.equal(rode, true); assert.ok(p.y + p.h <= 4 * T + 1, 'en haut, y=' + (p.y + p.h));
+  play(p, L, [[30, 'r']]);
+  assert.equal(p.y + p.h, 4 * T); assert.ok(p.x >= 52 * T);
+});
+test('métro : la bande d\'or perchée s\'atteint au double saut', () => {
+  const L = buildMetro(), p = makePlayer(10 * T + 2, 10 * T - 28);
+  play(p, L, [[5], [1, 'l', 'jump'], [18, 'l'], [1, 'l', 'jump'], [42, 'l'], [30]]);
+  assert.equal(p.y + p.h, 4 * T, 'y=' + (p.y + p.h) + ' x=' + p.x);
 });

@@ -2,6 +2,8 @@ import { T, VW, DT, VERSION } from './core/config.js';
 import { createInput } from './input/input.js';
 import { buildClub } from './level/club.js';
 import { buildStreet } from './level/street.js';
+import { buildMetro, laserHits } from './level/metro.js';
+import { OUTFITS } from './render/sprites.js';
 import { makePlayer, updatePlayer } from './player/player.js';
 import { makeGuard, updateGuard, canSee, distract } from './ai/guard.js';
 import { makeBoss, updateBoss, hitBoss, vulnerable } from './ai/boss.js';
@@ -11,12 +13,15 @@ import { audio } from './audio/audio.js';
 import { load, store } from './save/save.js';
 import { createUI, fmtTime } from './ui/ui.js';
 
-const LEVELS = [buildClub, buildStreet];
+const LEVELS = [buildClub, buildStreet, buildMetro];
+const NAMES = LEVELS.map((f) => f().name);
 const $ = (id) => document.getElementById(id);
 const storage = (() => { try { return window.localStorage; } catch (e) { return { getItem: () => null, setItem() {} }; } })();
 const save = load(storage);
 const input = createInput(document, window);
 const renderer = createRenderer($('cv'), document);
+if (!OUTFITS[save.outfit]) save.outfit = 'scene';
+renderer.setOutfit(save.outfit);
 const game = { state: 'menu', idx: 0, level: null, p: null, guards: [], cams: [], boss: null, cam: { x: 0, px: 0 }, time: 0, score: 0, lives: 3, tapes: 0, cp: -1,
   alarms: 0, flash: 0, lights: save.settings.lights, disc: null, ring: 0, ringX: 0, ringY: 0, exitOpen: false };
 let toastT = 0;
@@ -32,7 +37,7 @@ function loadLevel(i) {
   game.time = 0; game.tapes = 0; game.cp = -1; game.alarms = 0; game.disc = null; game.ring = 0; game.exitOpen = false; game.cam.x = game.cam.px = 0;
 }
 function newGame(i) { game.score = 0; game.lives = 3; loadLevel(i); start(); }
-function start() { game.state = 'play'; ui.hide(); audio.unlock(save.settings); audio.music(true); }
+function start() { game.state = 'play'; ui.hide(); audio.unlock(save.settings); audio.music(true, game.idx); }
 function respawn() {
   const L = game.level, at = game.cp < 0 ? L.spawn : L.checkpoints[game.cp], groove = Math.max(50, game.p.groove);
   game.p = makePlayer(at.x, at.y); game.p.groove = groove; game.p.inv = 1.5;
@@ -114,15 +119,23 @@ function simulate(inp, dt) {
     if (bev.crash) { audio.sfx('door'); game.flash = 0.3; renderer.burst(boss.x + 10, boss.y + 30, '#c9c2e8', 12, true); say('Sonné : frappe maintenant !'); }
     if (bev.hit) hurt(bev.hit);
   }
+  const callGuards = (text) => {
+    game.alarms++; audio.sfx('alarm'); say(text);
+    game.guards.filter((g) => g.state === 'patrol' || g.state === 'suspect').sort((a, b) => Math.abs(a.x - pc) - Math.abs(b.x - pc)).slice(0, 2)
+      .forEach((g) => { if (Math.abs(g.x - pc) < 320) { g.state = 'investigate'; g.tx = pc; g.timer = 0; g.aw = 0.5; } });
+  };
+  for (const l of L.lasers || []) {
+    if (l.cool > 0) l.cool -= dt;
+    else if (laserHits(l, game.time, p)) { l.cool = 3; game.flash = 0.3; callGuards('Laser franchi : les gardes arrivent'); }
+  }
   for (const m of game.cams) {
+    if (m.ax != null) m.x = m.ax + (m.bx - m.ax) * (1 - Math.cos(game.time * m.speed)) / 2;
     m.ang = Math.PI / 2 + Math.sin(game.time * 0.8 + m.ph) * 0.8;
     if (m.cool > 0) { m.cool -= dt; m.sees = false; continue; }
     m.sees = canSee(L, m.x, m.y, m.ang, 0.28, 104, p);
     m.aw = m.sees ? m.aw + 1.2 * dt : Math.max(0, m.aw - 0.4 * dt);
     if (m.aw >= 1) {
-      m.aw = 0; m.cool = 4; game.alarms++; audio.sfx('alarm'); say('Caméra : les gardes arrivent');
-      game.guards.filter((g) => g.state === 'patrol' || g.state === 'suspect').sort((a, b) => Math.abs(a.x - pc) - Math.abs(b.x - pc)).slice(0, 2)
-        .forEach((g) => { if (Math.abs(g.x - pc) < 320) { g.state = 'investigate'; g.tx = pc; g.timer = 0; g.aw = 0.5; } });
+      m.aw = 0; m.cool = 4; callGuards(m.ax != null ? 'Drone : les gardes arrivent' : 'Caméra : les gardes arrivent');
     }
   }
   const near = (o, r) => o.on && Math.hypot(o.x - pc, o.y - p.y - p.h / 2) < r;
@@ -155,11 +168,15 @@ function hud() {
 }
 const ui = createUI(document, {
   save: () => save,
+  levels: () => NAMES,
+  outfits: () => Object.entries(OUTFITS).map(([id, o]) => ({ id, label: o.label, open: !o.need || !!save[o.need],
+    hint: o.need === 'secretFound' ? 'trouve une bande d\'or' : 'termine le niveau 1' })),
   settings() { audio.volume(save.settings.music, save.settings.sfx); game.lights = save.settings.lights; store(storage, save); },
   action(a) {
     if (a === 'play') newGame(0);
     else if (a === 'retry') newGame(game.idx);
-    else if (a === 'level2') newGame(1);
+    else if (a.startsWith('level:')) newGame(+a.slice(6));
+    else if (a.startsWith('outfit:')) { save.outfit = a.slice(7); renderer.setOutfit(save.outfit); store(storage, save); ui.show('outfits'); }
     else if (a === 'next') { loadLevel(game.idx + 1); start(); }
     else if (a === 'resume') start();
     else if (a === 'quit') { game.state = 'menu'; audio.music(false); loadLevel(0); ui.show('menu'); }

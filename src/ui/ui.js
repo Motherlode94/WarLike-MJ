@@ -7,21 +7,23 @@ export function createUI(doc, handlers) {
   let back = 'menu', data = null;
   const btn = (act, label, main) => `<button type="button" data-act="${act}"${main ? ' class="main"' : ''}>${label}</button>`;
   const screens = {
-    menu: (s) => `<h2>WarLike Groove</h2><p class="tag">Infiltration en rythme · 2 niveaux</p>
-      <p>Dex doit récupérer les bandes volées, du Club Minuit à la Rue des Néons, sans se faire prendre. Courir s'entend : accroupis-toi près des gardes.</p>
-      <div class="col">${btn('play', 'Nouvelle partie', 1)}${s.unlocked ? btn('level2', 'Niveau 2 : Rue des Néons') : ''}${btn('records', 'Records')}${btn('settings', 'Paramètres')}${btn('help', 'Commandes')}</div>
-      <p class="tag">v0.3.0${s.best ? ' · record ' + s.best : ''}</p>`,
+    menu: (s) => `<h2>WarLike Groove</h2><p class="tag">Infiltration en rythme · 3 niveaux</p>
+      <p>Dex doit récupérer les bandes volées, du Club Minuit au métro de nuit, sans se faire prendre. Courir s'entend : accroupis-toi près des gardes.</p>
+      <div class="col">${btn('play', 'Nouvelle partie', 1)}${handlers.levels().slice(1, (s.unlocked || 0) + 1).map((n, i) => btn('level:' + (i + 1), 'Niveau ' + (i + 2) + ' : ' + n)).join('')}${btn('outfits', 'Tenues')}${btn('records', 'Records')}${btn('settings', 'Paramètres')}${btn('help', 'Commandes')}</div>
+      <p class="tag">v0.4.0${s.best ? ' · record ' + s.best : ''}</p>`,
     records: (s) => `<h2>Records</h2><p>Meilleur score : <b>${s.best || '—'}</b><br>Meilleur temps : <b>${s.bestTime ? fmtTime(s.bestTime) : '—'}</b><br>
-      Jeu terminé : <b>${s.cleared ? 'oui' : 'pas encore'}</b><br>Niveau 2 débloqué : <b>${s.unlocked ? 'oui' : 'pas encore'}</b><br>Passage secret : <b>${s.secretFound ? 'trouvé' : 'pas encore'}</b></p><div class="col">${btn('back', 'Retour', 1)}</div>`,
+      Jeu terminé : <b>${s.cleared ? 'oui' : 'pas encore'}</b><br>Niveaux débloqués : <b>${(s.unlocked || 0) + 1} sur ${handlers.levels().length}</b><br>Passage secret : <b>${s.secretFound ? 'trouvé' : 'pas encore'}</b></p><div class="col">${btn('back', 'Retour', 1)}</div>`,
     settings: (s) => `<h2>Paramètres</h2>
       <label for="setMusic">Musique <input id="setMusic" type="range" min="0" max="1" step="0.1" value="${s.settings.music}"></label>
       <label for="setSfx">Bruitages <input id="setSfx" type="range" min="0" max="1" step="0.1" value="${s.settings.sfx}"></label>
       <label for="setLights"><input id="setLights" type="checkbox" ${s.settings.lights ? 'checked' : ''}> Projecteurs et décor animé (à couper sur appareil modeste)</label>
       <div class="col">${btn('fullscreen', 'Plein écran')}${btn('back', 'Retour', 1)}</div>`,
+    outfits: (s) => `<h2>Tenues</h2><p>La tenue change l'allure de Dex, pas ses capacités.</p><div class="col">${handlers.outfits().map((o) =>
+      o.open ? btn('outfit:' + o.id, o.label + (o.id === s.outfit ? ' · portée' : ''), o.id === s.outfit) : `<button type="button" disabled>${o.label} · ${o.hint}</button>`).join('')}${btn('back', 'Retour')}</div>`,
     help: () => `<h2>Commandes</h2><p class="keys">
       <b>Bouger</b> flèches ou A/D · manche · joystick tactile<br><b>Sauter (deux fois en l'air)</b> Espace · bouton A<br>
       <b>Glisser sous un obstacle</b> Maj · bouton B<br><b>Se cacher derrière un rideau, s'accroupir ailleurs</b> bas<br>
-      <b>Assommer de dos, actionner, sinon lancer un disque (15 de groove)</b> X · bouton X<br><b>Danser pour charmer les gardes (40 de groove)</b> C · bouton Y<br><b>Pause</b> Échap · Start</p><p class="keys"><b>Le Chef</b> esquive sa charge pour qu'il s'écrase contre un mur, ou fais-le danser, puis frappe.</p>
+      <b>Assommer de dos, actionner, sinon lancer un disque (15 de groove)</b> X · bouton X<br><b>Danser pour charmer les gardes (40 de groove)</b> C · bouton Y<br><b>Pause</b> Échap · Start</p><p class="keys"><b>Lasers et drones</b> un faisceau franchi ou un drone qui te voit appelle les gardes.<br><b>Le Chef</b> esquive sa charge pour qu'il s'écrase contre un mur, ou fais-le danser, puis frappe.</p>
       <div class="col">${btn('back', 'Retour', 1)}</div>`,
     pause: () => `<h2>Pause</h2><div class="col">${btn('resume', 'Reprendre', 1)}${btn('settings', 'Paramètres')}${btn('help', 'Commandes')}${btn('quit', 'Menu principal')}</div>`,
     over: (s, d) => `<h2>Rideau !</h2><p>Dex s'est fait sortir du club. Score : <b>${d.score}</b>.</p><div class="col">${btn('retry', 'Recommencer le niveau', 1)}${btn('quit', 'Menu principal')}</div>`,
@@ -32,7 +34,7 @@ export function createUI(doc, handlers) {
   const api = {
     current: null,
     show(name, d) {
-      if (name !== 'settings' && name !== 'help' && name !== 'records') back = name;
+      if (name !== 'settings' && name !== 'help' && name !== 'records' && name !== 'outfits') back = name;
       if (d) data = d;
       api.current = name; box.innerHTML = screens[name](handlers.save(), data); ov.hidden = false;
       const first = box.querySelector('button.main'); if (first) first.focus({ preventScroll: true });
@@ -42,7 +44,7 @@ export function createUI(doc, handlers) {
   box.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const a = b.dataset.act;
-    if (a === 'back') api.show(back); else if (a === 'records' || a === 'settings' || a === 'help') api.show(a); else handlers.action(a);
+    if (a === 'back') api.show(back); else if (a === 'records' || a === 'settings' || a === 'help' || a === 'outfits') api.show(a); else handlers.action(a);
   });
   box.addEventListener('input', (e) => {
     const s = handlers.save().settings;

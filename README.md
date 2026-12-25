@@ -2,7 +2,7 @@
 
 Jeu d'arcade original de plateforme et d'infiltration en 2D, pixel art 16 bits, jouable dans le navigateur sur PC, Android et tablette.
 
-Le héros, **Dex**, est un personnage original créé pour ce projet : un danseur au casque audio qui s'infiltre dans le Club Minuit puis dans la Rue des Néons pour récupérer des bandes volées. Les sprites, les décors, la musique et le code sont originaux ; le jeu ne représente aucune personne réelle et ne reprend aucun jeu existant.
+Le héros, **Dex**, est un personnage original créé pour ce projet : un danseur au casque audio qui s'infiltre dans le Club Minuit, la Rue des Néons puis le métro de nuit pour récupérer des bandes volées. Les sprites, les décors, la musique et le code sont originaux ; le jeu ne représente aucune personne réelle et ne reprend aucun jeu existant.
 
 ## Jouer
 
@@ -23,6 +23,13 @@ Puis ouvrir http://localhost:8080. Ajouter `?fps` à l'adresse pour afficher le 
 | Assommer de dos, actionner, sinon lancer un disque (15 de groove) | X | X | ACTION |
 | Danser (40 de groove) | C | Y | DANSE |
 | Pause | Échap | Start | bouton II |
+
+## Contenu de la v0.4.0
+
+- Niveau 3, « Métro Ligne Nuit » : wagonnet et élévateur mobiles, porte commandée depuis une passerelle haute, bande d'or perchée.
+- Nouveaux pièges : faisceaux laser intermittents et drones (caméras qui se déplacent), qui appellent les gardes.
+- Tenues de Dex : Scène, Nuit (après le niveau 1) et Or (après une bande d'or).
+- Sélection des niveaux débloqués depuis le menu, variante musicale par niveau.
 
 ## Contenu de la v0.3.0
 
@@ -72,13 +79,14 @@ npm test
 
 | Type | État |
 | --- | --- |
-| Automatisés (Node, 33 tests) : collisions, glissade, accroupissement, sauts, plateformes mobiles, vision, ouïe et états des gardes, distraction, boss, intégrité des deux niveaux, sauvegarde | exécutés, tous réussis |
+| Automatisés (Node, 36 tests) : collisions, glissade, accroupissement, sauts, plateformes mobiles, lasers, vision, ouïe et états des gardes, distraction, boss, intégrité des trois niveaux, sauvegarde | exécutés, tous réussis |
 | Navigateur émulé, PC (Chromium sans écran, 900 × 560) : chargement, lancement d'une partie, déplacement, 60 images par seconde | une exécution en v0.1.0, sans erreur de script |
 | Navigateur émulé, téléphone en portrait (412 × 800, tactile simulé) : joystick maintenu et bouton ACTION appuyés en même temps, accroupissement | une exécution en v0.2.0, sans erreur de script |
 | Appareils physiques (téléphone Android, tablette, manette réelle) | **non faits** |
 | Manette, mode paysage tactile, mode hors ligne, installation PWA | codés, **non vérifiés** |
 | Navigateur émulé, PC, niveau 2 : chargement, décor, activation du boss dans l'arène | une exécution en v0.3.0, sans erreur de script ; la montée en monte-charge n'y a pas été confirmée (elle l'est par un test automatisé) |
-| Niveaux joués de bout en bout par une personne, combat de boss complet | **non faits** |
+| Navigateur émulé, PC, v0.4.0 : menu avec les trois niveaux, écran des tenues, changement de tenue, lancement du niveau 3 | une exécution, sans erreur de script |
+| Niveaux joués de bout en bout par une personne, combat de boss complet, musique écoutée | **non faits** |
 
 ## Déploiement Cloudflare Pages (offre gratuite)
 

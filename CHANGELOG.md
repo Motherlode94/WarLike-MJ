@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.4.0
+
+- Niveau 3 « Métro Ligne Nuit », lasers et drones.
+- Trois tenues pour Dex.
+- Sélection des niveaux débloqués, variante musicale par niveau.
+- 36 tests automatisés.
+
 ## 0.3.0
 
 - Niveau 2 « Rue des Néons » avec monte-charge et nacelle mobile.

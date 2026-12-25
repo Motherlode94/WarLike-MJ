@@ -10,15 +10,19 @@ Fait : accroupissement, ouïe des gardes, disque de distraction. Reste : zones d
 
 Fait : Rue des Néons, plateformes mobiles, boss Le Chef. L'équilibrage du boss et du niveau reste à régler en jouant.
 
+## v0.4.0 — niveau 3, tenues, sélection des niveaux (cette version)
+
+Fait : Métro Ligne Nuit, lasers, drones, trois tenues, sélection des niveaux, variante musicale par niveau.
+
 Voir README.md. Restent à valider sur appareils réels : tactile, manette, PWA hors ligne, performances sur téléphone modeste.
 
 ## Prévu, pas commencé
 
 - v0.3.0 — danse et capacités : enchaînements au rythme de la musique, nouvelles capacités à coût de groove.
-- v0.4.0 — nouveaux niveaux : métro, manoir ; échelles.
+- Niveaux suivants : manoir, studio, laboratoire, toits, concert final ; échelles.
 - v0.5.0 — nouveaux ennemis, boss supplémentaires.
-- v0.6.0 — tenues de Dex à débloquer, médailles, difficultés, sélection des niveaux.
-- v0.7.0 — campagne complète en huit niveaux, concert final (deux niveaux existent).
+- v0.6.0 — médailles, difficultés, tenues supplémentaires.
+- v0.7.0 — campagne complète en huit niveaux, concert final (trois niveaux existent).
 - v0.8.0 — défis, records détaillés, replays.
 - v0.9.0 — éditeur de niveaux.
 - v0.10.0 — événements saisonniers.
@@ -28,5 +32,4 @@ Voir README.md. Restent à valider sur appareils réels : tactile, manette, PWA 
 
 - Touches du clavier non configurables.
 - Pas d'échelles.
-- Un seul thème musical.
-- Pas de sélection de niveaux ni de tenues.
+- Un seul thème musical, décliné en trois variantes de tempo et de hauteur.

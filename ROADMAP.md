@@ -34,6 +34,10 @@ Fait : Labo Zéro, portails, dalles électrifiées, la Sentinelle.
 
 Fait : Toits de Minuit, Grande Scène, règle du vide. Les huit niveaux existent ; aucun n'a encore été joué en entier par une personne.
 
+## v0.10.0 — boss final, fin de campagne, crédits (cette version)
+
+Fait : Le Producteur, écran de fin, crédits, état des consoles conservé au rechargement.
+
 Voir README.md. Restent à valider sur appareils réels : tactile, manette, PWA hors ligne, performances sur téléphone modeste.
 
 ## Prévu, pas commencé
@@ -41,7 +45,7 @@ Voir README.md. Restent à valider sur appareils réels : tactile, manette, PWA 
 - v0.3.0 — danse et capacités : enchaînements au rythme de la musique, nouvelles capacités à coût de groove.
 - v0.5.0 — nouveaux ennemis, boss supplémentaires.
 - Tenues supplémentaires.
-- Équilibrage de la campagne à partir de retours de jeu ; boss final dédié.
+- Équilibrage de la campagne à partir de retours de jeu.
 - v0.8.0 — défis, records détaillés, replays.
 - v0.9.0 — éditeur de niveaux.
 - v0.10.0 — événements saisonniers.

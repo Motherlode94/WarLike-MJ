@@ -25,12 +25,18 @@ Puis ouvrir http://localhost:8080. Ajouter `?fps` à l'adresse pour afficher le 
 | Pause | Échap | Start | bouton II |
 | Menus | bas pour changer de bouton, Espace ou Entrée pour valider | bas, A | toucher |
 
+## Contenu de la v0.10.0
+
+- Boss final original, « Le Producteur », au niveau 8 : perché sur une nacelle, il vise puis lance trois disques que les décors arrêtent. Il descend ensuite souffler, seul moment où un coup porte. Quatre coups, et il accélère à chaque fois.
+- Écran de fin de campagne (points cumulés, médailles d'or) et écran de crédits.
+- Corrigé : après un rechargement de page, les consoles déjà activées et la santé du boss final sont retrouvées.
+
 ## Contenu de la v0.9.0
 
 La campagne compte maintenant ses huit niveaux.
 
 - Niveau 7, « Toits de Minuit » : six immeubles séparés par le vide, nacelles mobiles, corniche cachée. Tomber coûte un point de santé et ramène au dernier appui.
-- Niveau 8, « Grande Scène » : coulisses, puis une salle où Le Chef revient sous l'œil d'une Sentinelle. Il faut éteindre l'une et mettre l'autre hors jeu.
+- Niveau 8, « Grande Scène » : coulisses, puis la scène du boss final (voir v0.10.0).
 
 ## Contenu de la v0.8.0
 
@@ -95,7 +101,7 @@ Canvas 2D et modules JavaScript, sans dépendance. Simulation à pas fixe (60 pa
 src/core      constantes
 src/physics   collisions et lancer de rayon
 src/player    déplacements et capacités de Dex
-src/ai        gardes, boss, spectres et Sentinelle
+src/ai        gardes, spectres et les trois boss
 src/level     données des niveaux
 src/render    atlas de sprites et rendu
 src/input     clavier, manette, tactile
@@ -114,7 +120,7 @@ npm run reach    # exploration automatique des niveaux (environ 30 s)
 
 | Type | État |
 | --- | --- |
-| Automatisés (Node, 50 tests, dont les entrées clavier, la difficulté, les tapis roulants, les portails, les dalles et la Sentinelle) : collisions, glissade, accroupissement, sauts, échelles, zones d'ombre, plateformes mobiles, lasers, spectres, vision, ouïe et états des gardes, distraction, boss, intégrité des quatre niveaux, sauvegarde | exécutés, tous réussis |
+| Automatisés (Node, 53 tests, dont les entrées clavier, la difficulté, les tapis roulants, les portails, les dalles et la Sentinelle) : collisions, glissade, accroupissement, sauts, échelles, zones d'ombre, plateformes mobiles, lasers, spectres, vision, ouïe et états des gardes, distraction, boss, intégrité des quatre niveaux, sauvegarde | exécutés, tous réussis |
 | Navigateur émulé, PC (Chromium sans écran, 900 × 560) : chargement, lancement d'une partie, déplacement, 60 images par seconde | une exécution en v0.1.0, sans erreur de script |
 | Navigateur émulé, téléphone en portrait (412 × 800, tactile simulé) : joystick maintenu et bouton ACTION appuyés en même temps, accroupissement | une exécution en v0.2.0, sans erreur de script |
 | Appareils physiques (téléphone Android, tablette, manette réelle) | **non faits** |
@@ -126,6 +132,7 @@ npm run reach    # exploration automatique des niveaux (environ 30 s)
 | Manette réelle, installation PWA sur un vrai téléphone | **non vérifiées** |
 | Navigateur émulé, PC, niveau 2 : chargement, décor, activation du boss dans l'arène | une exécution en v0.3.0, sans erreur de script ; la montée en monte-charge n'y a pas été confirmée (elle l'est par un test automatisé) |
 | Exploration automatique (`npm run reach`) : tous les déplacements possibles de Dex avec la vraie physique, gardes et boss ignorés | chaque bande, bande d'or, interrupteur, repère et sortie et console des huit niveaux est atteignable |
+| Navigateur émulé, PC, v0.10.0 : écran des crédits, boss final actif qui vise et lance un disque | une exécution, sans erreur de script |
 | Navigateur émulé, PC, v0.9.0 : chute dans le vide au niveau 7 (un point de santé perdu, retour sur le toit), salle finale avec les deux boss actifs | une exécution, sans erreur de script |
 | Navigateur émulé, PC, v0.8.0 : salle de la Sentinelle, activation d'une console au clavier, objectif mis à jour | une exécution, sans erreur de script |
 | Navigateur émulé, PC, v0.7.0 : lancement du niveau 5, décor et tapis roulant affichés | une exécution, sans erreur de script |

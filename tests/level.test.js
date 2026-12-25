@@ -209,9 +209,9 @@ test('toits : le premier vide se saute, le plus large se traverse en nacelle', (
   play(q, L, [[40, 'r'], [10]]);
   assert.equal(q.y + q.h, 9 * T, 'arrivé sur le toit suivant, x=' + q.x); assert.ok(q.x > 79 * T - 10);
 });
-test('finale : la salle réunit Le Chef, la Sentinelle et trois consoles', () => {
-  const L = buildFinale();
-  assert.ok(L.boss && L.sentinel); assert.equal(L.consoles.length, 3);
-  assert.equal(boxHits(L, L.boss.x, L.boss.y, 20, 32), false);
-  for (const c of L.consoles) assert.ok(c.x > L.sentinel.arena);
+test('finale : la scène du Producteur est dégagée, en haut comme en bas', () => {
+  const L = buildFinale(), d = L.producer;
+  assert.ok(d && !L.boss && !L.sentinel);
+  for (let x = d.a; x <= d.b - 20; x += 8) assert.equal(boxHits(L, x, d.top, 20, 32), false, 'nacelle libre en x=' + x);
+  assert.equal(boxHits(L, d.x, d.low, 20, 32), false); assert.equal(boxHits(L, d.x, d.low + 2, 20, 32), true);
 });

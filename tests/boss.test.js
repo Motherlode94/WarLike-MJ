@@ -38,3 +38,32 @@ test('un coup ne porte que sur un boss sonné ou charmé, trois coups le mettent
   assert.equal(b.state, 'down');
   const x = b.x; for (let i = 0; i < 60; i++) updateBoss(b, L, makePlayer(b.x, b.y), DT, {}); assert.equal(b.x, x);
 });
+
+import { buildFinale } from '../src/level/finale.js';
+import { makeProducer, updateProducer, hitProducer, tired } from '../src/ai/producer.js';
+const fin = () => { const L = buildFinale(), b = makeProducer(L.producer); b.active = true; return { L, b }; };
+const run = (b, L, p, stop, max = 1500) => { const ev = { throws: 0 }; for (let i = 0; i < max && !stop(b, ev); i++) { const e = {}; updateProducer(b, L, p, DT, e); if (e.throw) ev.throws++; if (e.hit) ev.hit = true; if (e.land) ev.land = true; } return ev; };
+
+test('Le Producteur lance trois disques, descend, et n\'est vulnérable qu\'à ce moment', () => {
+  const { L, b } = fin(), p = makePlayer(42 * T, 13 * T - 28); p.hidden = true;      // caché : on observe le cycle sans être touché
+  assert.equal(hitProducer(b), false);
+  const ev = run(b, L, p, (q) => tired(q));
+  assert.equal(ev.throws, 3); assert.equal(ev.land, true); assert.equal(b.y, b.low); assert.equal(ev.hit, undefined);
+  assert.equal(hitProducer(b), true); assert.equal(b.hp, 3); assert.equal(b.state, 'recoil'); assert.equal(hitProducer(b), false);
+  run(b, L, p, (q) => q.state === 'idle'); assert.equal(b.y, b.top, 'remonté');
+});
+test('un disque touche Dex à découvert mais s\'arrête sur un caisson', () => {
+  const { L, b } = fin(), open = makePlayer(60 * T, 13 * T - 28);
+  b.t = Math.PI; b.x = b.a + (b.b - b.w - b.a);                                        // le boss à droite de la scène
+  const a = run(b, L, open, (q, ev) => ev.hit || tired(q)); assert.equal(a.hit, true, 'à découvert');
+  const c = fin(), cover = makePlayer(49 * T, 13 * T - 14); cover.h = 14;              // accroupi juste derrière le caisson de la colonne 50
+  let hit = false;
+  for (let k = 0; k < 20; k++) { c.b.discs.push({ x: 60 * T, y: 13 * T - 8, vx: -160, vy: 0, life: 4 }); for (let i = 0; i < 90; i++) { const e = {}; c.b.active = false; updateProducer(c.b, c.L, cover, DT, e); if (e.hit) hit = true; } }
+  assert.equal(hit, false, 'le caisson arrête les disques rasants');
+});
+test('quatre coups mettent Le Producteur hors jeu et ses disques disparaissent', () => {
+  const { L, b } = fin(), p = makePlayer(42 * T, 13 * T - 28); p.hidden = true;
+  for (let n = 3; n >= 0; n--) { run(b, L, p, (q) => tired(q)); assert.equal(hitProducer(b), true); assert.equal(b.hp, n); }
+  assert.equal(b.state, 'down'); assert.equal(b.discs.length, 0);
+  const ev = run(b, L, makePlayer(b.x, b.y), () => false, 200); assert.equal(ev.throws, 0); assert.equal(ev.hit, undefined);
+});

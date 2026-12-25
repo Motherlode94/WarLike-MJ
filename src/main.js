@@ -10,6 +10,7 @@ import { buildLab, zapHits } from './level/lab.js';
 import { buildRoofs } from './level/roofs.js';
 import { buildFinale } from './level/finale.js';
 import { makeSentinel, updateSentinel } from './ai/sentinel.js';
+import { makeProducer, updateProducer, hitProducer, tired } from './ai/producer.js';
 import { makeGhost, updateGhost, banish } from './ai/ghost.js';
 import { makePlayer, updatePlayer } from './player/player.js';
 import { makeGuard, updateGuard, canSee, distract } from './ai/guard.js';
@@ -33,7 +34,7 @@ const keyName = (c) => ({ ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', A
 const renderer = createRenderer($('cv'), document);
 if (!OUTFITS[save.outfit]) save.outfit = 'scene';
 renderer.setOutfit(save.outfit);
-const game = { state: 'menu', idx: 0, level: null, p: null, guards: [], cams: [], ghosts: [], boss: null, sentinel: null, cam: { x: 0, px: 0 }, time: 0, score: 0, lives: 3, tapes: 0, cp: -1,
+const game = { state: 'menu', idx: 0, level: null, p: null, guards: [], cams: [], ghosts: [], boss: null, sentinel: null, producer: null, cam: { x: 0, px: 0 }, time: 0, score: 0, lives: 3, tapes: 0, cp: -1,
   alarms: 0, flash: 0, lights: save.settings.lights, disc: null, ring: 0, ringX: 0, ringY: 0, exitOpen: false };
 let toastT = 0;
 const say = (t) => { $('toast').textContent = t; $('toast').hidden = false; toastT = 1.8; };
@@ -46,6 +47,7 @@ function loadLevel(i) {
   game.boss = game.level.boss ? makeBoss(game.level.boss) : null;
   game.ghosts = (game.level.ghosts || []).map(makeGhost);
   game.sentinel = game.level.sentinel ? makeSentinel(game.level.sentinel) : null;
+  game.producer = game.level.producer ? makeProducer(game.level.producer) : null;
   game.p = makePlayer(game.level.spawn.x, game.level.spawn.y);
   game.safe = null; game.time = 0; game.tapes = 0; game.cp = -1; game.alarms = 0; game.disc = null; game.ring = 0; game.exitOpen = false; game.cam.x = game.cam.px = 0;
 }
@@ -56,6 +58,7 @@ function respawn() {
   game.p = makePlayer(at.x, at.y); game.p.groove = groove; game.p.inv = 1.5;
   game.guards.forEach((g) => { g.x = g.px = g.home; g.state = 'patrol'; g.aw = 0; g.timer = 0; });
   if (game.sentinel && !game.sentinel.down) { game.sentinel.active = false; game.sentinel.aw = 0; }
+  if (game.producer && game.producer.state !== 'down') { const hp = game.producer.hp; game.producer = makeProducer(L.producer); game.producer.hp = hp; }
   if (game.boss && game.boss.state !== 'down') { game.boss.x = game.boss.px = L.boss.x; game.boss.state = 'idle'; game.boss.active = false; }
 }
 function hurt(from) {
@@ -78,7 +81,7 @@ function finish() {
   const old = (save.levels || {})[game.idx] || { best: 0, time: 0, medal: 0 };
   save.levels = { ...(save.levels || {}), [game.idx]: { best: Math.max(old.best, gained), time: old.time ? Math.min(old.time, Math.round(game.time)) : Math.round(game.time), medal: Math.max(old.medal, medal) } };
   persist(); game.state = 'result'; audio.music(false); audio.sfx('win');
-  ui.show('result', { medal, base, timeBonus, ghost, health, time: game.time, score: game.score, record, secret: !game.level.gold.on, name: game.level.name, next: !last });
+  ui.show('result', { medal, base, timeBonus, ghost, health, time: game.time, score: game.score, record, secret, name: game.level.name, next: !last, total: Object.values(save.levels).reduce((n, r) => n + r.best, 0), medals: Object.values(save.levels).filter((r) => r.medal === 3).length, count: LEVELS.length });
 }
 function simulate(inp, dt) {
   const { level: L, p, boss } = game, ev = {};
@@ -112,7 +115,12 @@ function simulate(inp, dt) {
   if (ev.act) {
     const g = game.guards.find((q) => q.state !== 'stun' && Math.abs(q.x + 6 - pc) < 22 && Math.abs(q.y + q.h - p.y - p.h) < 6);
     const nearBoss = boss && boss.state !== 'down' && Math.abs(boss.x + 10 - pc) < 30 && Math.abs(boss.y + boss.h - p.y - p.h) < 8;
-    if (nearBoss && vulnerable(boss)) {
+    const pr = game.producer, nearPr = pr && pr.state !== 'down' && Math.abs(pr.x + 10 - pc) < 30 && Math.abs(pr.y + pr.h - p.y - p.h) < 10;
+    if (nearPr && tired(pr)) {
+      hitProducer(pr); audio.sfx('ko'); renderer.burst(pr.x + 10, pr.y + 8, '#ffd23f', 14); game.flash = 0.4;
+      if (pr.state === 'down') { game.score += 2000; audio.sfx('win'); say('Le Producteur est hors jeu +2000'); } else say('Touché ! Encore ' + pr.hp);
+    } else if (nearPr) say('Attends qu\'il souffle');
+    else if (nearBoss && vulnerable(boss)) {
       hitBoss(boss); audio.sfx('ko'); renderer.burst(boss.x + 10, boss.y + 8, '#ffd23f', 14); game.flash = 0.4;
       if (boss.state === 'down') { game.score += 1000; audio.sfx('win'); say('Le Chef est hors jeu +1000'); } else say('Touché ! Encore ' + boss.hp);
     } else if (nearBoss) say('Il faut d\'abord le sonner');
@@ -158,6 +166,17 @@ function simulate(inp, dt) {
     game.guards.filter((g) => g.state === 'patrol' || g.state === 'suspect').sort((a, b) => Math.abs(a.x - pc) - Math.abs(b.x - pc)).slice(0, 2)
       .forEach((g) => { if (Math.abs(g.x - pc) < 320) { g.state = 'investigate'; g.tx = pc; g.timer = 0; g.aw = 0.5; } });
   };
+  const pr = game.producer;
+  if (pr) {
+    if (!pr.active && pr.state !== 'down' && p.x > L.producer.arena) { pr.active = true; say('Le Producteur garde les bandes'); audio.sfx('alarm'); }
+    const pev = {}; updateProducer(pr, L, p, dt, pev);
+    if (pev.aim) audio.sfx('no');
+    if (pev.throw) audio.sfx('jump2');
+    if (pev.clack) renderer.burst(pev.clack.x, pev.clack.y, '#ffd23f', 5);
+    if (pev.land) { audio.sfx('door'); say('Il souffle : frappe maintenant !'); }
+    if (pev.hit) hurt(pev.hit);
+    if (game.p !== p || game.state !== 'play') return;
+  }
   for (const z of L.zaps || []) if (zapHits(z, game.time, p)) hurt({ x: p.x - p.face });
   const sn = game.sentinel;
   if (sn) {
@@ -188,7 +207,7 @@ function simulate(inp, dt) {
   if (near(L.gold, 14)) { L.gold.on = false; game.score += 500; save.secretFound = true; audio.sfx('win'); renderer.burst(L.gold.x, L.gold.y, '#ffd23f', 16); say('Passage secret : bande d\'or +500'); }
   p.groove = Math.min(100, p.groove + 3 * dt);
   L.checkpoints.forEach((c, i) => { if (i > game.cp && p.x > c.x && Math.abs(p.y - c.y) < 40) { game.cp = i; say('Repère atteint'); } });
-  game.exitOpen = game.tapes === L.tapes.length && (!boss || boss.state === 'down') && (!sn || sn.down);
+  game.exitOpen = game.tapes === L.tapes.length && (!boss || boss.state === 'down') && (!sn || sn.down) && (!pr || pr.state === 'down');
   if (game.exitOpen && p.ground && Math.abs(pc - L.exit - 8) < 9 && Math.abs(p.y + p.h - (L.exitY ?? (L.h - 1) * T)) < 2) finish();
   game.cam.px = game.cam.x;
   const want = Math.max(0, Math.min(L.w * T - VW, pc - VW / 2 + p.face * 30));
@@ -207,7 +226,9 @@ function hud() {
   const hint = save.settings.hints && game.state === 'play' && (L.hints || []).find((h) => p.x >= h.x0 && p.x < h.x1);
   $('hint').hidden = !hint; if (hint) $('hint').textContent = hint.text;
   const sn = game.sentinel;
-  $('hObj').textContent = sn && sn.active && !sn.down ? 'Objectif : activer les consoles (' + L.consoles.filter((c) => c.on).length + '/3) sans rester dans le faisceau'
+  const pr = game.producer;
+  $('hObj').textContent = pr && pr.active && pr.state !== 'down' ? 'Objectif : s\'abriter des disques, frapper Le Producteur quand il descend (' + pr.hp + ')'
+    : sn && sn.active && !sn.down ? 'Objectif : activer les consoles (' + L.consoles.filter((c) => c.on).length + '/3) sans rester dans le faisceau'
     : boss && boss.active && boss.state !== 'down' ? 'Objectif : sonner Le Chef, puis le frapper (' + boss.hp + ')'
     : game.tapes < L.tapes.length ? 'Objectif : récupérer les bandes' : boss && boss.state !== 'down' ? 'Objectif : passer Le Chef' : 'Objectif : rejoindre la sortie';
 }
@@ -266,13 +287,17 @@ function boot(d) {
     (d.tapes || []).forEach((on, i) => { if (L.tapes[i] && !on) { L.tapes[i].on = false; game.tapes++; } });
     if (d.door) L.doorOpen = L.switchOn = true;
     if (d.gold === false) L.gold.on = false;
+    (d.consoles || []).forEach((on, i) => { if (L.consoles && L.consoles[i]) L.consoles[i].on = on; });
+    if (game.sentinel && L.consoles.every((c) => c.on)) game.sentinel.down = true;
+    if (game.producer && d.prodHp != null) { game.producer.hp = d.prodHp; if (d.prodHp <= 0) { game.producer.state = 'down'; game.producer.y = game.producer.low; } }
     if (game.boss && d.bossHp != null) { game.boss.hp = d.bossHp; if (d.bossHp <= 0) game.boss.state = 'down'; }
     respawn(); game.state = 'pause'; ui.show('pause');
   } else ui.show('menu');
   requestAnimationFrame(frame);
 }
 if (hot && hot.snapshot) hot.snapshot(() => ({ playing: game.state === 'play' || game.state === 'pause', idx: game.idx, score: game.score, lives: game.lives, cp: game.cp, time: game.time,
-  tapes: game.level.tapes.map((t) => t.on), door: game.level.doorOpen, gold: game.level.gold.on, bossHp: game.boss ? game.boss.hp : null }));
+  tapes: game.level.tapes.map((t) => t.on), door: game.level.doorOpen, gold: game.level.gold.on, bossHp: game.boss ? game.boss.hp : null,
+  consoles: (game.level.consoles || []).map((c) => c.on), prodHp: game.producer ? game.producer.hp : null }));
 if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('./sw.js').catch(() => {}); } catch (e) {} }
 window.__game = game;   // utilisé par les tests navigateur

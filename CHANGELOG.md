@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.10.0
+
+- Boss final « Le Producteur » au niveau 8, à la place du duo Chef et Sentinelle.
+- Écran de fin de campagne et crédits.
+- Corrigé : consoles et santé du boss final conservées après rechargement.
+- 53 tests automatisés.
+
 ## 0.9.0
 
 - Niveau 7 « Toits de Minuit » et règle du vide.

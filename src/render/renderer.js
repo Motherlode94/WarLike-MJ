@@ -271,6 +271,26 @@ export function createRenderer(cv, doc) {
           if (sn.active) { R(g, sx - 10, sn.y - 13, 20, 3, '#150c22'); R(g, sx - 10, sn.y - 13, Math.round(20 * sn.aw), 3, '#ff5a4d'); }
         }
       }
+      const pr = game.producer;
+      if (pr) {                                  // Le Producteur et sa nacelle
+        const bx = Math.round(pr.px + (pr.x - pr.px) * alpha), by = Math.round(pr.y), s = pr.state;
+        if (s === 'down') { R(g, bx - 4, by + 24, 28, 8, '#150c22'); R(g, bx - 3, by + 25, 26, 6, '#6a3fa0'); R(g, bx + 22, by + 23, 6, 8, '#d9a07a'); }
+        else if (!(s === 'recoil' && Math.floor(time * 20) % 2)) {
+          R(g, bx - 7, by + 31, 34, 5, '#150c22'); R(g, bx - 6, by + 32, 32, 3, s === 'tired' ? '#55597a' : '#2fd6c3');
+          if (s !== 'tired') { g.globalAlpha = 0.35; R(g, bx - 2, by + 36, 24, 6 + (Math.floor(time * 12) % 3) * 2, '#9af5e8'); g.globalAlpha = 1; }
+          R(g, bx + 3, by + 9, 14, 23, '#150c22'); R(g, bx + 4, by + 10, 12, 14, '#6a3fa0'); R(g, bx + 13, by + 10, 3, 14, '#4a2a78'); R(g, bx + 9, by + 10, 2, 9, '#ffd23f');
+          R(g, bx + 5, by + 24, 4, 7, '#2a1a44'); R(g, bx + 11, by + 24, 4, 7, '#2a1a44');
+          R(g, bx + 4, by, 12, 11, '#150c22'); R(g, bx + 5, by + 2, 10, 8, '#d9a07a'); R(g, bx + 5, by + 1, 10, 3, '#f2ead8'); R(g, bx + 6, by + 5, 8, 2, s === 'tired' ? '#d9a07a' : '#ffd23f');
+          const up = s === 'aim'; R(g, bx + (up ? 17 : 1), by + (up ? 2 : 12), 3, 9, '#6a3fa0'); R(g, bx + (up ? 17 : 1), by + (up ? 0 : 20), 3, 3, '#d9a07a');
+          if (up) { R(g, bx + 15, by - 4, 8, 3, '#150c22'); R(g, bx + 18, by - 4, 2, 3, '#ff4fa3'); }
+        }
+        if (s !== 'down' && pr.active) {
+          for (let i = 0; i < 4; i++) R(g, bx + i * 7 - 4, by - 12, 5, 4, i < pr.hp ? '#ff5a4d' : '#3a2040');
+          if (s === 'aim') { g.globalAlpha = 0.35; g.strokeStyle = '#ff5a4d'; g.beginPath(); g.moveTo(bx + 10, by + 12); g.lineTo(pr.lx, pr.ly); g.stroke(); g.globalAlpha = 1; }
+          if (s === 'tired') { g.fillStyle = '#ffd23f'; g.fillText('* *', bx + 10, by - 16); }
+        }
+        for (const d of pr.discs) { R(g, Math.round(d.x) - 4, Math.round(d.y) - 2, 8, 4, '#150c22'); R(g, Math.round(d.x) - 3, Math.round(d.y) - 1, 6, 2, '#3a3350'); R(g, Math.round(d.x) - 1, Math.round(d.y) - 1, 2, 2, '#ffd23f'); }
+      }
       if (boss) {                                // Le Chef
         const x = boss.px + (boss.x - boss.px) * alpha, s = boss.state;
         const f = s === 'down' ? 'down' : s === 'windup' ? 'windup' : s === 'charge' ? 'charge' + (Math.floor(boss.walk) % 2) : s === 'dazed' ? 'dazed'

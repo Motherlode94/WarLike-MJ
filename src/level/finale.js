@@ -1,7 +1,7 @@
 import { T, TILE } from '../core/config.js';
 
-// Niveau 8 : Grande Scène. Coulisses, puis la salle où Le Chef revient sous l'œil d'une Sentinelle :
-// il faut éteindre l'une (trois consoles) et mettre l'autre hors jeu pour ouvrir la sortie.
+// Niveau 8 : Grande Scène. Coulisses, puis la scène où attend Le Producteur, le boss final :
+// s'abriter de ses disques derrière les caissons, puis le frapper quand il descend souffler.
 export function buildFinale() {
   const w = 90, h = 14, tiles = new Uint8Array(w * h), floor = 13 * T;
   const rect = (x, y, cw, ch, t) => { for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) tiles[(y + j) * w + x + i] = t; };
@@ -22,9 +22,8 @@ export function buildFinale() {
     tapes: [[14, 6], [22, 9], [28, 12], [60, 12], [84, 12]].map(([x, y]) => ({ x: px(x), y: y * T + 8, on: true })),
     gold: { x: px(27), y: 3 * T + 8, on: true },
     notes: [[10, 12], [33, 12], [47, 9, 1], [67, 9, 1]].map(([x, y, r]) => ({ x: px(x), y: y * T + 8, on: true, respawn: !!r, t: 0 })),
-    consoles: [44, 62, 80].map((c) => ({ x: px(c), y: 12 * T + 8, on: false })),
-    sentinel: { ax: px(42), bx: px(84), y: 3 * T + 3, arena: 37 * T },
-    boss: { x: 78 * T, y: floor - 32, a: 37 * T, b: 89 * T, arena: 37 * T },
+    producer: { x: 70 * T, top: 3 * T, low: floor - 32, a: 39 * T, b: 88 * T, arena: 37 * T },
+    boss: null,
     movers: [],
     exit: 86 * T,
   };

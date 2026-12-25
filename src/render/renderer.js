@@ -8,6 +8,7 @@ const THEMES = {
   club: { wall: '#2a1b3d', mortar: '#1c1130', hi: '#3a2754', top: '#6b4fa0', beams: true },
   street: { wall: '#27304f', mortar: '#182038', hi: '#36426a', top: '#8fa0d8', beams: false },
   metro: { wall: '#1f3d44', mortar: '#142a30', hi: '#2d555e', top: '#9ad8d0', beams: false },
+  manor: { wall: '#3a2a22', mortar: '#241812', hi: '#4f3a2e', top: '#b08a5a', beams: false },
 };
 const canvas = (doc, w, h) => { const c = doc.createElement('canvas'); c.width = w; c.height = h; return c; };
 
@@ -21,6 +22,14 @@ function farLayer(doc, theme) {
       const x = i * 34, h = 50 + ((i * 37) % 6) * 14; R(g, x, VH - 16 - h, 30, h, '#141a3a');
       for (let j = 0; j < 6; j++) if ((i * 5 + j * 3) % 4 === 0) R(g, x + 5 + (j % 3) * 8, VH - 10 - h + 8 + Math.floor(j / 3) * 14, 3, 4, '#ffd27a');
     }
+    return c;
+  }
+  if (theme === 'manor') {                      // papier peint, cadres vides, fenêtres sur la lune
+    grad.addColorStop(0, '#1a1f1c'); grad.addColorStop(1, '#232b22'); g.fillStyle = grad; g.fillRect(0, 0, 400, VH);
+    for (let i = 0; i < 20; i++) { R(g, i * 20 + 9, 16, 1, 192, '#1f2620'); for (let j = 0; j < 8; j++) R(g, i * 20 + 8, 24 + j * 24 + (i % 2) * 12, 3, 3, '#2c372c'); }
+    [[40, 130], [240, 126]].forEach(([x, y]) => { R(g, x, y, 34, 44, '#0f1310'); R(g, x + 2, y + 2, 30, 40, '#1c2a3c'); R(g, x + 16, y + 2, 2, 40, '#0f1310'); R(g, x + 2, y + 22, 30, 2, '#0f1310'); g.fillStyle = '#d9dcc0'; g.beginPath(); g.arc(x + 25, y + 12, 5, 0, 7); g.fill(); });
+    [[130, 136, 26, 32], [320, 132, 22, 28], [176, 142, 16, 20]].forEach(([x, y, w, h]) => { R(g, x, y, w, h, '#6a5230'); R(g, x + 2, y + 2, w - 4, h - 4, '#141a16'); });
+    R(g, 0, 190, 400, 18, '#2a1e18'); R(g, 0, 190, 400, 2, '#4f3a2e');
     return c;
   }
   if (theme === 'metro') {                      // tunnel : voûtes, câbles, feux de signalisation
@@ -49,6 +58,13 @@ function midLayer(doc, theme) {
     g.globalAlpha = 0.85; R(g, 100, 132, 2, 30, '#ff4fa3'); R(g, 106, 132, 2, 20, '#2fd6c3'); R(g, 300, 124, 40, 2, '#ffd23f'); R(g, 300, 130, 26, 2, '#ff4fa3'); g.globalAlpha = 1;
     return c;
   }
+  if (theme === 'manor') {                      // meubles et chandeliers en silhouette
+    const D2 = '#0e0f0c';
+    R(g, 20, 170, 50, 38, D2); R(g, 16, 166, 58, 5, D2); R(g, 200, 150, 30, 58, D2); R(g, 196, 146, 38, 5, D2); R(g, 208, 160, 14, 14, '#1c1a14');
+    [[110, 160], [300, 156]].forEach(([x, y]) => { R(g, x, y, 2, 48, D2); R(g, x - 8, y, 18, 2, D2); [-8, 0, 8].forEach((d) => { R(g, x + d, y - 6, 2, 6, D2); R(g, x + d, y - 9, 2, 3, '#ffd27a'); }); });
+    R(g, 340, 176, 44, 32, D2); R(g, 340, 168, 6, 10, D2); R(g, 378, 168, 6, 10, D2);
+    return c;
+  }
   if (theme === 'metro') {                      // piliers du quai et bancs
     for (let i = 0; i < 4; i++) { R(g, i * 100 + 40, 16, 14, 192, '#0a1c22'); R(g, i * 100 + 36, 16, 22, 6, '#0a1c22'); R(g, i * 100 + 36, 196, 22, 12, '#0a1c22'); R(g, i * 100 + 42, 30, 2, 160, '#14323a'); }
     R(g, 120, 188, 40, 4, '#0a1c22'); R(g, 124, 192, 3, 16, '#0a1c22'); R(g, 153, 192, 3, 16, '#0a1c22');
@@ -70,6 +86,8 @@ function tileLayer(doc, level) {
     if (t === TILE.WALL || t === TILE.VENT) {
       if (ty === level.h - 1 && street) {       // chaussée
         R(g, x, y, T, T, '#2a2a38'); R(g, x, y, T, 2, '#6a6f90'); R(g, x, y + 2, T, 1, '#1a1a26'); if (tx % 2) R(g, x + 3, y + 8, 10, 2, '#ffd23f');
+      } else if (ty === level.h - 1 && level.theme === 'manor') {   // parquet
+        R(g, x, y, T, T, '#5a3f28'); R(g, x, y, T, 2, '#b08a5a'); R(g, x, y + 2, T, 1, '#2e1f14'); R(g, x + (tx % 2 ? 4 : 11), y + 3, 1, 13, '#3e2a1a'); R(g, x + 2, y + 9, 5, 1, '#6e4f34');
       } else if (ty === level.h - 1 && level.theme === 'metro') {   // quai
         R(g, x, y, T, T, '#3a4a50'); R(g, x, y, T, 3, '#ffd23f'); R(g, x, y + 3, T, 1, '#8a6a10'); R(g, x + 7, y + 4, 1, 12, '#2a383d');
       } else if (ty === level.h - 1) {          // piste de danse
@@ -160,6 +178,11 @@ export function createRenderer(cv, doc) {
         R(g, mx - 1, my - 1, m.w + 2, 8, '#150c22'); R(g, mx, my, m.w, 6, '#8a8fb0'); R(g, mx, my, m.w, 1, '#ffffff');
         for (let i = 0; i < m.w; i += 8) R(g, mx + i, my + 3, 4, 3, '#ffd23f');
       }
+      for (const l of level.ladders || []) {     // échelles
+        R(g, l.x - 6, l.y0 - 6, 2, l.y1 - l.y0 + 6, '#8a6a3a'); R(g, l.x + 4, l.y0 - 6, 2, l.y1 - l.y0 + 6, '#8a6a3a');
+        for (let y = l.y0; y < l.y1; y += 6) R(g, l.x - 4, y, 8, 2, '#b08a5a');
+      }
+      for (const s of level.shadows || []) { g.globalAlpha = 0.5; R(g, s.x0, s.y - 34, s.x1 - s.x0, 34, '#05060a'); g.globalAlpha = 0.25; R(g, s.x0 - 6, s.y - 34, 6, 34, '#05060a'); R(g, s.x1, s.y - 34, 6, 34, '#05060a'); g.globalAlpha = 1; }
       for (const l of level.lasers || []) {      // faisceaux laser
         R(g, l.x - 3, l.y0 - 2, 6, 3, '#150c22'); R(g, l.x - 3, l.y1 - 1, 6, 3, '#150c22');
         if (((time + l.ph) % 3) < 1.8) { g.globalAlpha = 0.25; R(g, l.x - 2, l.y0, 5, l.y1 - l.y0, '#ff5a4d'); g.globalAlpha = 1; R(g, l.x, l.y0, 1, l.y1 - l.y0, l.cool > 0 ? '#ffffff' : '#ff5a4d'); }
@@ -194,9 +217,16 @@ export function createRenderer(cv, doc) {
       const x = p.px + (p.x - p.px) * alpha, y = p.py + (p.y - p.py) * alpha;
       if (!(p.inv > 0 && Math.floor(time * 20) % 2)) {
         const f = p.inv > 1.2 ? 'hurt' : p.sliding ? 'slide' : p.crouch ? 'crouch' + (p.vx ? Math.floor(p.run) % 2 : 0) : p.dance > 0 ? 'dance' + (Math.floor((1.1 - p.dance) * 8) % 4)
-          : !p.ground ? (p.vy < 0 ? 'jump' : 'fall') : p.vx ? 'run' + (Math.floor(p.run) % 4) : 'idle' + (Math.floor(time * 2) % 2);
+          : p.climb ? 'jump' : !p.ground ? (p.vy < 0 ? 'jump' : 'fall') : p.vx ? 'run' + (Math.floor(p.run) % 4) : 'idle' + (Math.floor(time * 2) % 2);
         g.globalAlpha = p.hidden ? 0.4 : 1; sprite(f, x, y, p.w, p.h, p.face < 0); g.globalAlpha = 1;
-        if (p.hidden) for (let i = 0; i < 3; i++) R(g, Math.round(x) - 5 + i * 8, Math.round(y + p.h) - 32, 4, 32, '#9c2a50');
+        if (p.hidden && !p.crouch) for (let i = 0; i < 3; i++) R(g, Math.round(x) - 5 + i * 8, Math.round(y + p.h) - 32, 4, 32, '#9c2a50');
+      }
+      for (const q of game.ghosts) if (q.away <= 0) {       // spectres
+        const gx = Math.round(q.px + (q.x - q.px) * alpha), gy = Math.round(q.y);
+        g.globalAlpha = 0.2; R(g, gx - 2, gy - 2, 18, 22, '#9af5e8'); g.globalAlpha = 0.75;
+        R(g, gx + 2, gy, 10, 2, '#e8fff8'); R(g, gx, gy + 2, 14, 12, '#e8fff8');
+        for (let i = 0; i < 4; i++) R(g, gx + i * 4 - (Math.floor(time * 6) % 2), gy + 14, 3, 3 + (i % 2), '#e8fff8');
+        g.globalAlpha = 1; R(g, gx + 3, gy + 5, 2, 3, '#150c22'); R(g, gx + 9, gy + 5, 2, 3, '#150c22'); R(g, gx + 5, gy + 10, 4, 1, '#150c22');
       }
       const dk = game.disc;
       if (dk) { R(g, Math.round(dk.x) - 4, Math.round(dk.y) - 2, 8, 4, '#150c22'); R(g, Math.round(dk.x) - 3, Math.round(dk.y) - 1, 6, 2, '#3a3350'); R(g, Math.round(dk.x) - 1, Math.round(dk.y) - 1, 2, 2, '#ff4fa3'); }

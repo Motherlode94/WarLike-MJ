@@ -2,7 +2,7 @@
 
 Jeu d'arcade original de plateforme et d'infiltration en 2D, pixel art 16 bits, jouable dans le navigateur sur PC, Android et tablette.
 
-Le héros, **Dex**, est un personnage original créé pour ce projet : un danseur au casque audio qui s'infiltre dans le Club Minuit, la Rue des Néons puis le métro de nuit pour récupérer des bandes volées. Les sprites, les décors, la musique et le code sont originaux ; le jeu ne représente aucune personne réelle et ne reprend aucun jeu existant.
+Le héros, **Dex**, est un personnage original créé pour ce projet : un danseur au casque audio qui s'infiltre dans le Club Minuit, la Rue des Néons, le métro de nuit puis un manoir pour récupérer des bandes volées. Les sprites, les décors, la musique et le code sont originaux ; le jeu ne représente aucune personne réelle et ne reprend aucun jeu existant.
 
 ## Jouer
 
@@ -24,6 +24,13 @@ Puis ouvrir http://localhost:8080. Ajouter `?fps` à l'adresse pour afficher le 
 | Danser (40 de groove) | C | Y | DANSE |
 | Pause | Échap | Start | bouton II |
 | Menus | bas pour changer de bouton, Espace ou Entrée pour valider | bas, A | toucher |
+
+## Contenu de la v0.5.0
+
+- Niveau 4, « Manoir des Échos » : deux étages reliés par trois échelles, pièces fermées par des murs, passage secret dans un mur.
+- Échelles : maintenir saut pour monter, bas pour descendre, partir de côté pour lâcher.
+- Zones d'ombre : accroupi dedans, Dex est invisible et peut avancer.
+- Spectres : ils traversent les murs et blessent au contact ; on ne peut pas les assommer, la danse les éloigne six secondes.
 
 ## Contenu de la v0.4.0
 
@@ -62,7 +69,7 @@ Canvas 2D et modules JavaScript, sans dépendance. Simulation à pas fixe (60 pa
 src/core      constantes
 src/physics   collisions et lancer de rayon
 src/player    déplacements et capacités de Dex
-src/ai        gardes et boss : vision, ouïe, états
+src/ai        gardes, boss et spectres
 src/level     données des niveaux
 src/render    atlas de sprites et rendu
 src/input     clavier, manette, tactile
@@ -81,7 +88,7 @@ npm run reach    # exploration automatique des niveaux (environ 30 s)
 
 | Type | État |
 | --- | --- |
-| Automatisés (Node, 36 tests) : collisions, glissade, accroupissement, sauts, plateformes mobiles, lasers, vision, ouïe et états des gardes, distraction, boss, intégrité des trois niveaux, sauvegarde | exécutés, tous réussis |
+| Automatisés (Node, 39 tests) : collisions, glissade, accroupissement, sauts, échelles, zones d'ombre, plateformes mobiles, lasers, spectres, vision, ouïe et états des gardes, distraction, boss, intégrité des quatre niveaux, sauvegarde | exécutés, tous réussis |
 | Navigateur émulé, PC (Chromium sans écran, 900 × 560) : chargement, lancement d'une partie, déplacement, 60 images par seconde | une exécution en v0.1.0, sans erreur de script |
 | Navigateur émulé, téléphone en portrait (412 × 800, tactile simulé) : joystick maintenu et bouton ACTION appuyés en même temps, accroupissement | une exécution en v0.2.0, sans erreur de script |
 | Appareils physiques (téléphone Android, tablette, manette réelle) | **non faits** |
@@ -91,7 +98,8 @@ npm run reach    # exploration automatique des niveaux (environ 30 s)
 | Navigateur émulé, v0.4.2 : reprise d'une partie en cours après rechargement de la page hébergée | une exécution, niveau, score, vies, bandes et boss retrouvés |
 | Manette réelle, installation PWA sur un vrai téléphone | **non vérifiées** |
 | Navigateur émulé, PC, niveau 2 : chargement, décor, activation du boss dans l'arène | une exécution en v0.3.0, sans erreur de script ; la montée en monte-charge n'y a pas été confirmée (elle l'est par un test automatisé) |
-| Exploration automatique (`npm run reach`) : tous les déplacements possibles de Dex avec la vraie physique, gardes et boss ignorés | chaque bande, bande d'or, interrupteur, repère et sortie des trois niveaux est atteignable |
+| Exploration automatique (`npm run reach`) : tous les déplacements possibles de Dex avec la vraie physique, gardes et boss ignorés | chaque bande, bande d'or, interrupteur, repère et sortie des quatre niveaux est atteignable |
+| Navigateur émulé, PC, v0.5.0 : lancement du niveau 4, Dex accroupi et caché dans une zone d'ombre | une exécution, sans erreur de script |
 | Navigateur émulé, PC, v0.4.1 : menu parcouru au clavier seul (bas puis Espace), curseur de volume réglé aux flèches | une exécution, sans erreur de script |
 | Navigateur émulé, PC, v0.4.0 : menu avec les trois niveaux, écran des tenues, changement de tenue, lancement du niveau 3 | une exécution, sans erreur de script |
 | Niveaux joués de bout en bout par une personne, combat de boss complet, musique écoutée | **non faits** |

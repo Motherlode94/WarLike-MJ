@@ -5,7 +5,9 @@ import { buildClub } from '../src/level/club.js';
 import { buildStreet } from '../src/level/street.js';
 import { updateMovers } from '../src/physics/physics.js';
 import { buildMetro, laserOn, laserHits } from '../src/level/metro.js';
-const ALL = [buildClub, buildStreet, buildMetro];
+import { buildManor } from '../src/level/manor.js';
+import { makeGhost, updateGhost, banish } from '../src/ai/ghost.js';
+const ALL = [buildClub, buildStreet, buildMetro, buildManor];
 import { boxHits, solidAt } from '../src/physics/physics.js';
 import { makePlayer, updatePlayer } from '../src/player/player.js';
 
@@ -115,4 +117,31 @@ test('métro : la bande d\'or perchée s\'atteint au double saut', () => {
   const L = buildMetro(), p = makePlayer(10 * T + 2, 10 * T - 28);
   play(p, L, [[5], [1, 'l', 'jump'], [18, 'l'], [1, 'l', 'jump'], [42, 'l'], [30]]);
   assert.equal(p.y + p.h, 4 * T, 'y=' + (p.y + p.h) + ' x=' + p.x);
+});
+
+test('manoir : on monte à l\'échelle et on prend pied à l\'étage', () => {
+  const L = buildManor(), p = makePlayer(20 * T + 3, 13 * T - 28);
+  play(p, L, [[5]]);
+  for (let i = 0; i < 200; i++) updatePlayer(p, { held: { jump: 1 }, pressed: {} }, L, DT, {});
+  assert.equal(p.climb, true); assert.ok(p.y + p.h <= 7 * T, 'en haut de l\'échelle, y=' + (p.y + p.h));
+  play(p, L, [[40, 'r'], [10]]);
+  assert.equal(p.climb, false); assert.equal(p.y + p.h, 7 * T, 'posé à l\'étage, y=' + (p.y + p.h)); assert.ok(p.x > 21 * T);
+  play(p, L, [[40, 'l']]);                                   // retour au-dessus de la trémie : on retombe sauf si on s'accroche
+  for (let i = 0; i < 120; i++) updatePlayer(p, { held: { d: 1 }, pressed: {} }, L, DT, {});
+  assert.equal(p.y + p.h, 13 * T, 'redescendu');
+});
+test('manoir : accroupi dans l\'ombre Dex est caché et peut avancer, debout non', () => {
+  const L = buildManor(), p = makePlayer(12 * T, 13 * T - 28);
+  play(p, L, [[10]]); assert.equal(p.hidden, false);
+  const x = p.x; play(p, L, [[20, 'r,d']]);
+  assert.equal(p.hidden, true); assert.ok(p.x > x + 5, 'il avance');
+  play(p, L, [[120, 'r,d']]); assert.equal(p.hidden, false, 'sorti de l\'ombre');
+});
+test('manoir : un spectre blesse au contact, pas un joueur caché, et la danse l\'éloigne', () => {
+  const L = buildManor(), g = makeGhost(L.ghosts[0], 0), p = makePlayer(L.ghosts[0].a, 11 * T);
+  let ev = {}; updateGhost(g, p, DT, ev); assert.ok(ev.hit);
+  p.hidden = true; ev = {}; updateGhost(g, p, DT, ev); assert.equal(ev.hit, undefined); p.hidden = false;
+  assert.equal(banish([g], g.x, g.y, 120), 1); ev = {}; updateGhost(g, p, DT, ev); assert.equal(ev.hit, undefined);
+  for (let i = 0; i < 60 * 7; i++) updateGhost(g, makePlayer(0, 0), DT, {});
+  assert.ok(g.away <= 0, 'il revient');
 });

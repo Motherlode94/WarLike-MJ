@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.5.0
+
+- Niveau 4 « Manoir des Échos ».
+- Échelles, zones d'ombre, spectres.
+- 39 tests automatisés ; l'outil d'exploration couvre les quatre niveaux et les échelles.
+
 ## 0.4.2
 
 - Icônes PNG 192 et 512 pour l'installation sur Android.

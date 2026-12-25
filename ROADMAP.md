@@ -14,15 +14,19 @@ Fait : Rue des Néons, plateformes mobiles, boss Le Chef. L'équilibrage du boss
 
 Fait : Métro Ligne Nuit, lasers, drones, trois tenues, sélection des niveaux, variante musicale par niveau.
 
+## v0.5.0 — niveau 4, échelles, ombre, spectres (cette version)
+
+Fait : Manoir des Échos, échelles, zones d'ombre, spectres.
+
 Voir README.md. Restent à valider sur appareils réels : tactile, manette, PWA hors ligne, performances sur téléphone modeste.
 
 ## Prévu, pas commencé
 
 - v0.3.0 — danse et capacités : enchaînements au rythme de la musique, nouvelles capacités à coût de groove.
-- Niveaux suivants : manoir, studio, laboratoire, toits, concert final ; échelles.
+- Niveaux suivants : studio, laboratoire, toits, concert final.
 - v0.5.0 — nouveaux ennemis, boss supplémentaires.
 - v0.6.0 — médailles, difficultés, tenues supplémentaires.
-- v0.7.0 — campagne complète en huit niveaux, concert final (trois niveaux existent).
+- v0.7.0 — campagne complète en huit niveaux, concert final (quatre niveaux existent).
 - v0.8.0 — défis, records détaillés, replays.
 - v0.9.0 — éditeur de niveaux.
 - v0.10.0 — événements saisonniers.
@@ -31,5 +35,4 @@ Voir README.md. Restent à valider sur appareils réels : tactile, manette, PWA 
 ## Manques connus
 
 - Touches du clavier non configurables.
-- Pas d'échelles.
 - Un seul thème musical, décliné en trois variantes de tempo et de hauteur.

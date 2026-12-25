@@ -69,3 +69,9 @@ test('un disque lancé attire les gardes proches et laisse les autres', () => {
   assert.equal(n, 1); assert.equal(gs[0].state, 'investigate'); assert.equal(gs[1].state, 'patrol');
   gs[0].state = 'stun'; assert.equal(distract(gs, gs[0].x, 13 * T, 110), 0);
 });
+
+test('la difficulté change la vitesse à laquelle un garde repère Dex', () => {
+  const frames = (aware) => { const { L, g } = setup(); L.aware = aware; const p = makePlayer(18 * T, floorY); let n = 0; while (g.state !== 'alert' && n < 600) { updateGuard(g, L, p, DT, {}); n++; } return n; };
+  const easy = frames(0.6), normal = frames(1), hard = frames(1.5);
+  assert.ok(easy > normal && normal > hard, `${easy} > ${normal} > ${hard}`);
+});

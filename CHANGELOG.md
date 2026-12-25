@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 0.6.0
+
+- Conseils en jeu au premier niveau.
+- Difficulté réglable.
+- Touches du clavier configurables.
+- Médailles, meilleur score et meilleur temps par niveau.
+- Corrigé : en paysage, les boutons tactiles recouvraient le bord de l'image.
+- 43 tests automatisés.
+
 ## 0.5.0
 
 - Niveau 4 « Manoir des Échos ».

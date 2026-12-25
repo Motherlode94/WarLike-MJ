@@ -28,6 +28,11 @@ export function buildClub() {
     notes: [[18, 12], [33, 9], [64, 12], [84, 12]].map(([x, y]) => ({ x: px(x), y: y * T + 8, on: true })),
     sw: { x: px(53), y: 6 * T + 8 },
     movers: [], boss: null,
+    hints: [[0, 6, 'Avance vers la droite. Saut franchit les obstacles, deux fois en l\'air.'], [6, 11, 'Devant un rideau, maintiens bas : tu es caché.'],
+      [11, 20, 'Accroupi (bas), tu ne fais pas de bruit. Action dans le dos d\'un garde l\'assomme.'], [20, 27, 'Glisse pour passer sous le mur.'],
+      [27, 37, 'Danse charme les gardes proches (40 de groove). Les notes en redonnent.'], [37, 46, 'Reste hors des cônes : la caméra appelle les gardes.'],
+      [46, 56, 'La porte s\'ouvre avec l\'interrupteur en hauteur. Un conduit passe aussi par-dessus.'], [58, 70, 'Action sans garde à portée lance un disque : le bruit attire les gardes.'],
+      [88, 99, 'Toutes les bandes ? La sortie est au bout, sous le dernier mur.']].map(([a, b, text]) => ({ x0: a * T, x1: b * T, text })),
     exit: 97 * T,
   };
 }

@@ -1,7 +1,7 @@
 // Sauvegarde locale versionnée. Le stockage est injecté pour pouvoir être testé hors navigateur.
 const KEY = 'warlike-groove-save';
 export const SAVE_VERSION = 2;
-export const defaults = () => ({ v: SAVE_VERSION, best: 0, bestTime: 0, secretFound: false, cleared: false, unlocked: 0, outfit: 'scene', settings: { music: 0.6, sfx: 0.8, lights: true } });
+export const defaults = () => ({ v: SAVE_VERSION, best: 0, bestTime: 0, secretFound: false, cleared: false, unlocked: 0, outfit: 'scene', levels: {}, keys: null, settings: { music: 0.6, sfx: 0.8, lights: true, difficulty: 'normal', hints: true } });
 
 export function migrate(raw) {
   const d = defaults();

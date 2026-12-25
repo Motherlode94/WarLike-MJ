@@ -5,6 +5,7 @@ import { buildClub } from '../src/level/club.js';
 import { buildStreet } from '../src/level/street.js';
 import { buildMetro } from '../src/level/metro.js';
 import { buildManor } from '../src/level/manor.js';
+import { buildStudio } from '../src/level/studio.js';
 import { updateMovers } from '../src/physics/physics.js';
 import { makePlayer, updatePlayer } from '../src/player/player.js';
 
@@ -44,7 +45,7 @@ export function explore(build, cap = 700000) {
   return { name: L.name, states: n, missing: targets.map(([name]) => name).filter((name) => !found.has(name)) };
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
-  for (const b of [buildClub, buildStreet, buildMetro, buildManor]) {
+  for (const b of [buildClub, buildStreet, buildMetro, buildManor, buildStudio].slice(+process.argv[2] || 0)) {
     const t0 = Date.now(), r = explore(b);
     console.log(`${r.name} : ${r.states} états explorés en ${Math.round((Date.now() - t0) / 1000)} s — ` + (r.missing.length ? 'INATTEIGNABLE : ' + r.missing.join(', ') : 'tout est atteignable'));
   }

@@ -22,15 +22,19 @@ Fait : Manoir des Échos, échelles, zones d'ombre, spectres.
 
 Fait : conseils en jeu, difficulté, touches configurables, médailles et records par niveau.
 
+## v0.7.0 — niveau 5 et second thème musical (cette version)
+
+Fait : Studio 9, tapis roulants, second thème musical.
+
 Voir README.md. Restent à valider sur appareils réels : tactile, manette, PWA hors ligne, performances sur téléphone modeste.
 
 ## Prévu, pas commencé
 
 - v0.3.0 — danse et capacités : enchaînements au rythme de la musique, nouvelles capacités à coût de groove.
-- Niveaux suivants : studio, laboratoire, toits, concert final.
+- Niveaux suivants : laboratoire, toits, concert final.
 - v0.5.0 — nouveaux ennemis, boss supplémentaires.
 - Tenues supplémentaires.
-- v0.7.0 — campagne complète en huit niveaux, concert final (quatre niveaux existent).
+- v0.7.0 — campagne complète en huit niveaux, concert final (cinq niveaux existent).
 - v0.8.0 — défis, records détaillés, replays.
 - v0.9.0 — éditeur de niveaux.
 - v0.10.0 — événements saisonniers.
@@ -38,4 +42,4 @@ Voir README.md. Restent à valider sur appareils réels : tactile, manette, PWA 
 
 ## Manques connus
 
-- Un seul thème musical, décliné en trois variantes de tempo et de hauteur.
+- Deux thèmes musicaux, déclinés en cinq variantes ; aucun n'a été écouté par une personne.

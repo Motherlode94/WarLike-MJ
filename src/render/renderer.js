@@ -8,6 +8,7 @@ const THEMES = {
   club: { wall: '#2a1b3d', mortar: '#1c1130', hi: '#3a2754', top: '#6b4fa0', beams: true },
   street: { wall: '#27304f', mortar: '#182038', hi: '#36426a', top: '#8fa0d8', beams: false },
   metro: { wall: '#1f3d44', mortar: '#142a30', hi: '#2d555e', top: '#9ad8d0', beams: false },
+  studio: { wall: '#2b2b33', mortar: '#1a1a20', hi: '#3c3c48', top: '#a8a8c0', beams: true },
   manor: { wall: '#3a2a22', mortar: '#241812', hi: '#4f3a2e', top: '#b08a5a', beams: false },
 };
 const canvas = (doc, w, h) => { const c = doc.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -22,6 +23,14 @@ function farLayer(doc, theme) {
       const x = i * 34, h = 50 + ((i * 37) % 6) * 14; R(g, x, VH - 16 - h, 30, h, '#141a3a');
       for (let j = 0; j < 6; j++) if ((i * 5 + j * 3) % 4 === 0) R(g, x + 5 + (j % 3) * 8, VH - 10 - h + 8 + Math.floor(j / 3) * 14, 3, 4, '#ffd27a');
     }
+    return c;
+  }
+  if (theme === 'studio') {                     // toile de fond peinte, châssis de décor, grill technique
+    grad.addColorStop(0, '#2a1a4a'); grad.addColorStop(0.6, '#c2557a'); grad.addColorStop(1, '#f2a65a'); g.fillStyle = grad; g.fillRect(0, 0, 400, VH);
+    g.fillStyle = '#ffe0a0'; g.beginPath(); g.arc(200, 150, 26, 0, 7); g.fill();
+    for (let i = 0; i < 6; i++) { g.fillStyle = '#3a2248'; g.beginPath(); g.moveTo(i * 80 - 40, 208); g.lineTo(i * 80, 150 - (i % 2) * 20); g.lineTo(i * 80 + 50, 208); g.fill(); }
+    R(g, 0, 0, 400, 30, '#15151c'); for (let i = 0; i < 20; i++) { R(g, i * 20, 22, 20, 2, '#2e2e3a'); R(g, i * 20 + 9, 0, 2, 22, '#22222c'); }
+    [0, 133, 266, 398].forEach((x) => R(g, x, 30, 2, 178, '#15151c'));
     return c;
   }
   if (theme === 'manor') {                      // papier peint, cadres vides, fenêtres sur la lune
@@ -58,6 +67,13 @@ function midLayer(doc, theme) {
     g.globalAlpha = 0.85; R(g, 100, 132, 2, 30, '#ff4fa3'); R(g, 106, 132, 2, 20, '#2fd6c3'); R(g, 300, 124, 40, 2, '#ffd23f'); R(g, 300, 130, 26, 2, '#ff4fa3'); g.globalAlpha = 1;
     return c;
   }
+  if (theme === 'studio') {                     // pieds de projecteurs, caméra sur trépied, fauteuil pliant
+    const D2 = '#0d0d12';
+    [[50, 120], [250, 110]].forEach(([x, y]) => { R(g, x, y, 2, 88, D2); R(g, x - 8, y - 12, 18, 12, D2); R(g, x - 6, y - 10, 14, 8, '#ffe9a8'); g.fillStyle = D2; g.beginPath(); g.moveTo(x - 10, 208); g.lineTo(x + 1, 190); g.lineTo(x + 12, 208); g.fill(); });
+    R(g, 150, 150, 22, 14, D2); R(g, 172, 154, 8, 6, D2); R(g, 144, 146, 8, 8, D2); g.fillStyle = D2; g.beginPath(); g.moveTo(146, 208); g.lineTo(160, 164); g.lineTo(176, 208); g.lineTo(172, 208); g.lineTo(160, 172); g.lineTo(150, 208); g.fill();
+    R(g, 330, 176, 20, 3, D2); R(g, 330, 160, 20, 3, D2); R(g, 330, 160, 2, 48, D2); R(g, 348, 160, 2, 48, D2);
+    return c;
+  }
   if (theme === 'manor') {                      // meubles et chandeliers en silhouette
     const D2 = '#0e0f0c';
     R(g, 20, 170, 50, 38, D2); R(g, 16, 166, 58, 5, D2); R(g, 200, 150, 30, 58, D2); R(g, 196, 146, 38, 5, D2); R(g, 208, 160, 14, 14, '#1c1a14');
@@ -86,6 +102,8 @@ function tileLayer(doc, level) {
     if (t === TILE.WALL || t === TILE.VENT) {
       if (ty === level.h - 1 && street) {       // chaussée
         R(g, x, y, T, T, '#2a2a38'); R(g, x, y, T, 2, '#6a6f90'); R(g, x, y + 2, T, 1, '#1a1a26'); if (tx % 2) R(g, x + 3, y + 8, 10, 2, '#ffd23f');
+      } else if (ty === level.h - 1 && level.theme === 'studio') {  // sol de plateau, marques au ruban
+        R(g, x, y, T, T, '#3a3a44'); R(g, x, y, T, 2, '#a8a8c0'); R(g, x, y + 2, T, 1, '#1a1a20'); if (tx % 5 === 2) { R(g, x + 3, y + 7, 9, 2, '#ffd23f'); R(g, x + 7, y + 4, 2, 8, '#ffd23f'); }
       } else if (ty === level.h - 1 && level.theme === 'manor') {   // parquet
         R(g, x, y, T, T, '#5a3f28'); R(g, x, y, T, 2, '#b08a5a'); R(g, x, y + 2, T, 1, '#2e1f14'); R(g, x + (tx % 2 ? 4 : 11), y + 3, 1, 13, '#3e2a1a'); R(g, x + 2, y + 9, 5, 1, '#6e4f34');
       } else if (ty === level.h - 1 && level.theme === 'metro') {   // quai
@@ -177,6 +195,12 @@ export function createRenderer(cv, doc) {
         const mx = Math.round(m.px + (m.x - m.px) * alpha), my = Math.round(m.py + (m.y - m.py) * alpha);
         R(g, mx - 1, my - 1, m.w + 2, 8, '#150c22'); R(g, mx, my, m.w, 6, '#8a8fb0'); R(g, mx, my, m.w, 1, '#ffffff');
         for (let i = 0; i < m.w; i += 8) R(g, mx + i, my + 3, 4, 3, '#ffd23f');
+      }
+      for (const b of level.belts || []) {       // tapis roulants : chevrons qui défilent dans le sens de la poussée
+        R(g, b.x0, b.y, b.x1 - b.x0, 5, '#150c22'); R(g, b.x0, b.y + 1, b.x1 - b.x0, 3, '#55597a');
+        const off = Math.floor(time * b.speed / 2) % 8;
+        for (let x = b.x0 + ((off % 8) + 8) % 8; x < b.x1 - 3; x += 8) R(g, x, b.y + 1, 3, 3, '#ffd23f');
+        R(g, b.x0, b.y, 3, 5, '#8a8fb0'); R(g, b.x1 - 3, b.y, 3, 5, '#8a8fb0');
       }
       for (const l of level.ladders || []) {     // échelles
         R(g, l.x - 6, l.y0 - 6, 2, l.y1 - l.y0 + 6, '#8a6a3a'); R(g, l.x + 4, l.y0 - 6, 2, l.y1 - l.y0 + 6, '#8a6a3a');

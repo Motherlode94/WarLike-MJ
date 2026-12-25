@@ -5,6 +5,7 @@ import { buildStreet } from './level/street.js';
 import { buildMetro, laserHits } from './level/metro.js';
 import { OUTFITS } from './render/sprites.js';
 import { buildManor } from './level/manor.js';
+import { buildStudio } from './level/studio.js';
 import { makeGhost, updateGhost, banish } from './ai/ghost.js';
 import { makePlayer, updatePlayer } from './player/player.js';
 import { makeGuard, updateGuard, canSee, distract } from './ai/guard.js';
@@ -15,7 +16,7 @@ import { audio } from './audio/audio.js';
 import { load, store } from './save/save.js';
 import { createUI, fmtTime } from './ui/ui.js';
 
-const LEVELS = [buildClub, buildStreet, buildMetro, buildManor];
+const LEVELS = [buildClub, buildStreet, buildMetro, buildManor, buildStudio];
 const NAMES = LEVELS.map((f) => f().name);
 const $ = (id) => document.getElementById(id);
 const storage = (() => { try { return window.localStorage; } catch (e) { return { getItem: () => null, setItem() {} }; } })();

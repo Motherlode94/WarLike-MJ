@@ -3,8 +3,12 @@ let ctx = null, musicGain, sfxGain, noise, timer = null, step = 0, nextT = 0, pl
 const N = { E2: 82.4, G2: 98, A2: 110, B2: 123.5, D3: 146.8, E3: 164.8, G3: 196, A3: 220, B3: 246.9, D4: 293.7, E4: 329.6, G4: 392 };
 const BASS = ['E2', 0, 'E2', 'G2', 0, 'A2', 0, 'B2', 'E2', 0, 'D3', 0, 'B2', 'A2', 'G2', 0, 'A2', 0, 'A2', 'B2', 0, 'D3', 0, 'E3', 'A2', 0, 'G2', 0, 'E2', 'G2', 'A2', 'B2'];
 const LEAD = [0, 0, 'E4', 0, 'G4', 0, 'E4', 'D4', 0, 'B3', 0, 0, 'D4', 0, 'E4', 0, 0, 0, 'A3', 0, 'B3', 'D4', 0, 'E4', 0, 'G4', 0, 'E4', 0, 'D4', 'B3', 0];
-const VARIANTS = [{ bpm: 112, shift: 1, rot: 0 }, { bpm: 120, shift: 1.189, rot: 8 }, { bpm: 104, shift: 0.841, rot: 16 }];
-let STEP = 60 / 112 / 4, shift = 1, rot = 0;
+// Second thème original, plus lent et plus sombre, pour les niveaux suivants.
+const BASS_B = ['E2', 0, 0, 'E2', 0, 0, 'G2', 0, 'A2', 0, 0, 'A2', 0, 'G2', 0, 0, 'D3', 0, 0, 'D3', 0, 0, 'B2', 0, 'A2', 0, 'G2', 0, 'E2', 0, 0, 0];
+const LEAD_B = ['B3', 0, 0, 0, 'E4', 0, 'D4', 0, 0, 0, 'B3', 0, 'A3', 0, 0, 0, 'G3', 0, 'A3', 0, 'B3', 0, 0, 0, 'D4', 0, 'B3', 0, 'A3', 0, 'G3', 0];
+const VARIANTS = [{ bpm: 112, shift: 1, rot: 0 }, { bpm: 120, shift: 1.189, rot: 8 }, { bpm: 104, shift: 0.841, rot: 16 },
+  { bpm: 92, shift: 1, rot: 0, b: true }, { bpm: 126, shift: 1.335, rot: 0, b: true }];
+let STEP = 60 / 112 / 4, shift = 1, rot = 0, setB = false;
 
 function tone(f, t, d, type, gain, out) {
   const o = ctx.createOscillator(), g = ctx.createGain();
@@ -23,8 +27,9 @@ function schedule() {
   if (!ctx || !playing) return;
   while (nextT < ctx.currentTime + 0.15) {
     const i = step % 32, t = nextT;
-    if (BASS[i]) tone(N[BASS[i]] * shift, t, STEP * 1.6, 'square', 0.16, musicGain);
-    const ld = LEAD[(i + rot) % 32];
+    const bs = (setB ? BASS_B : BASS)[i];
+    if (bs) tone(N[bs] * shift, t, STEP * 1.6, 'square', 0.16, musicGain);
+    const ld = (setB ? LEAD_B : LEAD)[(i + rot) % 32];
     if (ld) tone(N[ld] * shift, t, STEP * 1.2, 'triangle', 0.13, musicGain);
     if (i % 8 === 0 || i % 16 === 10) { const k = tone(120, t, 0.14, 'sine', 0.5, musicGain); k.frequency.exponentialRampToValueAtTime(40, t + 0.12); }
     if (i % 8 === 4) hit(t, 0.12, 0.25, 1500);
@@ -62,7 +67,7 @@ export const audio = {
   volume(m, s) { if (ctx) { musicGain.gain.value = m * 0.5; sfxGain.gain.value = s * 0.6; } },
   music(on, variant = 0) {
     if (!ctx) return;
-    const v = VARIANTS[variant % VARIANTS.length]; STEP = 60 / v.bpm / 4; shift = v.shift; rot = v.rot;
+    const v = VARIANTS[variant % VARIANTS.length]; STEP = 60 / v.bpm / 4; shift = v.shift; rot = v.rot; setB = !!v.b;
     playing = on;
     if (on && !timer) { nextT = ctx.currentTime + 0.05; timer = setInterval(schedule, 50); }
     if (!on && timer) { clearInterval(timer); timer = null; }

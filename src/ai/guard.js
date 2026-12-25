@@ -1,7 +1,7 @@
 import { T } from '../core/config.js';
 import { boxHits, castRay, solidAt } from '../physics/physics.js';
 
-export const VISION = { half: 0.4, range: 96 };
+export const VISION = { half: 0.36, range: 88 };
 
 export function makeGuard([a, b, row], i) {
   const x = (a + b) / 2 * T;
@@ -51,7 +51,7 @@ export function updateGuard(g, level, p, dt, ev) {
   const e = eyeOf(g);
   g.sees = canSee(level, e.x, e.y, e.ang, VISION.half, VISION.range, p);
   const pc = p.x + p.w / 2, gc = g.x + g.w / 2;
-  if (g.sees) { g.aw = Math.min(1, g.aw + (Math.abs(pc - gc) < 44 ? 3 : 1.3) * (level.aware || 1) * dt); g.tx = pc; g.lost = 0; }
+  if (g.sees) { g.aw = Math.min(1, g.aw + (Math.abs(pc - gc) < 40 ? 2.2 : 1) * (level.aware || 1) * dt); g.tx = pc; g.lost = 0; }
   else if (p.noise > 0 && !p.hidden && g.state !== 'alert' && Math.hypot(pc - gc, p.y + p.h - g.y - g.h) < p.noise) {
     // Ouïe : un bruit proche éveille le soupçon sans jamais suffire à déclencher l'alerte.
     g.tx = pc; g.heard = true;
@@ -75,9 +75,9 @@ export function updateGuard(g, level, p, dt, ev) {
     g.dir = g.tx > gc ? 1 : -1;
     if (Math.abs(g.tx - gc) < 6 || !walk(g, level, 46, dt)) g.timer = 1.6;
   } else if (g.state === 'alert') {
-    if (!g.sees) { g.lost += dt; if (g.lost > 3.5) { g.state = 'investigate'; g.timer = 0; g.aw = 0.5; return; } }
+    if (!g.sees) { g.lost += dt; if (g.lost > 2.5) { g.state = 'investigate'; g.timer = 0; g.aw = 0.5; return; } }
     const target = g.sees ? pc : g.tx;
-    if (Math.abs(target - gc) > 4) { g.dir = target > gc ? 1 : -1; walk(g, level, 80, dt); }
+    if (Math.abs(target - gc) > 4) { g.dir = target > gc ? 1 : -1; walk(g, level, 72, dt); }
     if (!p.hidden && Math.abs(pc - gc) < 11 && p.y + p.h > g.y && p.y < g.y + g.h) ev.hit = g;
   }
 }

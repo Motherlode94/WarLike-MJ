@@ -1,7 +1,7 @@
 // Clavier (touches physiques : WASD = ZQSD en AZERTY), manette (Gamepad API) et tactile multitouch.
 const NAMES = ['l', 'r', 'd', 'jump', 'slide', 'act', 'dance', 'pause'];
 export const DEFAULT_KEYS = { l: ['ArrowLeft', 'KeyA'], r: ['ArrowRight', 'KeyD'], d: ['ArrowDown', 'KeyS'], jump: ['Space', 'ArrowUp', 'KeyW'],
-  slide: ['ShiftLeft', 'ShiftRight', 'KeyV'], act: ['KeyX', 'KeyE'], dance: ['KeyC', 'KeyF'], pause: ['Escape', 'KeyP'] };
+  slide: ['ShiftLeft', 'ShiftRight', 'KeyL'], act: ['KeyX', 'KeyE', 'KeyJ', 'Enter'], dance: ['KeyC', 'KeyF', 'KeyK'], pause: ['Escape', 'KeyP'] };
 // Affecte une touche à une action : elle remplace les touches de cette action et quitte les autres.
 export function rebind(keys, action, code) {
   const out = {};
@@ -31,6 +31,19 @@ export function createInput(doc, win, keys) {
     b.addEventListener('pointerdown', on);
     ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => b.addEventListener(t, off));
     b.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+  // Flèches tactiles : le pouce peut glisser d'une flèche à l'autre sans se lever.
+  doc.querySelectorAll('[data-slide]').forEach((grp) => {
+    const pts = {}, btns = [...grp.querySelectorAll('[data-s]')];
+    const upd = () => {
+      const on = {};
+      for (const id in pts) { const el = doc.elementFromPoint(pts[id].x, pts[id].y), n = el && el.dataset && el.dataset.s; if (n) on[n] = 1; }
+      for (const b of btns) { touch[b.dataset.s] = on[b.dataset.s] ? 1 : 0; b.classList.toggle('on', !!on[b.dataset.s]); }
+    };
+    grp.addEventListener('pointerdown', (e) => { e.preventDefault(); try { grp.setPointerCapture(e.pointerId); } catch (x) {} pts[e.pointerId] = { x: e.clientX, y: e.clientY }; upd(); });
+    grp.addEventListener('pointermove', (e) => { if (pts[e.pointerId]) { pts[e.pointerId] = { x: e.clientX, y: e.clientY }; upd(); } });
+    ['pointerup', 'pointercancel'].forEach((t) => grp.addEventListener(t, (e) => { delete pts[e.pointerId]; upd(); }));
+    grp.addEventListener('contextmenu', (e) => e.preventDefault());
   });
   const stick = doc.getElementById('stick'), knob = doc.getElementById('knob');
   if (stick) {

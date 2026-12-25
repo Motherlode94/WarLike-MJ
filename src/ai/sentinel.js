@@ -11,6 +11,6 @@ export function updateSentinel(s, level, p, consolesOn, dt, ev) {
   s.x = s.ax + (s.bx - s.ax) * (1 - Math.cos(s.t)) / 2;
   s.ang = Math.PI / 2 + Math.sin(s.t * 2.3) * 0.5;
   s.sees = canSee(level, s.x, s.y, s.ang, SENTINEL.half, SENTINEL.range, p);
-  s.aw = s.sees ? s.aw + 1.6 * (level.aware || 1) * dt : Math.max(0, s.aw - 0.6 * dt);
+  s.aw = s.sees ? s.aw + 1.3 * (level.aware || 1) * dt : Math.max(0, s.aw - 0.6 * dt);
   if (s.aw >= 1) { s.aw = 0; ev.zap = true; }
 }

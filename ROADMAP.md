@@ -38,6 +38,14 @@ Fait : Toits de Minuit, Grande Scène, règle du vide. Les huit niveaux existent
 
 Fait : Le Producteur, écran de fin, crédits, état des consoles conservé au rechargement.
 
+## v0.11.0 — ergonomie (cette version)
+
+Fait : menu court, niveaux libres, rappel des actions, flèches tactiles, plein écran.
+
+## v0.12.0 — difficulté et touches (cette version)
+
+Fait à partir du premier retour de jeu : jeu plus indulgent, moins de boutons.
+
 Voir README.md. Restent à valider sur appareils réels : tactile, manette, PWA hors ligne, performances sur téléphone modeste.
 
 ## Prévu, pas commencé

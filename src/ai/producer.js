@@ -36,7 +36,7 @@ export function updateProducer(b, level, p, dt, ev) {
   } else if (b.state === 'descend') {
     b.y = Math.min(b.low, b.y + 120 * dt);
     if (!p.hidden && p.x + p.w > b.x && p.x < b.x + b.w && p.y + p.h > b.y && p.y < b.y + b.h) ev.hit = b;
-    if (b.y >= b.low) { b.state = 'tired'; b.timer = 3.2; ev.land = true; }
+    if (b.y >= b.low) { b.state = 'tired'; b.timer = 3.2 * (level.ease || 1); ev.land = true; }
   } else if (b.state === 'tired') { b.timer -= dt; if (b.timer <= 0) b.state = 'ascend'; }
   else if (b.state === 'recoil') { b.timer -= dt; if (b.timer <= 0) b.state = 'ascend'; }
   else if (b.state === 'ascend') { b.y = Math.max(b.top, b.y - 120 * dt); if (b.y <= b.top) { b.state = 'idle'; b.timer = 0.6; } }

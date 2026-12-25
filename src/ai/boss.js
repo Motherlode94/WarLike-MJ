@@ -27,7 +27,7 @@ export function updateBoss(b, level, p, dt, ev) {
     b.timer -= dt; if (b.timer <= 0) { b.state = 'charge'; b.timer = 4; }
   } else if (b.state === 'charge') {
     const nx = b.x + b.dir * (130 + (3 - b.hp) * 25) * dt;
-    if (blocked(nx)) { b.state = 'dazed'; b.timer = 2.6; ev.crash = true; }
+    if (blocked(nx)) { b.state = 'dazed'; b.timer = 2.6 * (level.ease || 1); ev.crash = true; }
     else { b.x = nx; b.walk += dt * 14; b.timer -= dt; if (b.timer <= 0) b.state = 'idle'; }
     if (b.state === 'charge') touch();
   } else { b.timer -= dt; if (b.timer <= 0) b.state = 'idle'; }   // dazed, groove, recoil

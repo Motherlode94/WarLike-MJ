@@ -71,3 +71,52 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-o
 }
 
 .panel button:disabled{opacity:.45;cursor:default}
+
+/* v0.11 : flèches tactiles, tailles, plein écran, grille des niveaux */
+#btnFull{font-family:var(--display);font-size:7px;height:28px;padding:0 8px;background:var(--wall);border:2px solid var(--edge)}
+.touch-only{display:none}
+.arrows{display:grid;grid-template-areas:"d d" "l r";gap:6px;touch-action:none;flex:none}
+.arrows button{width:66px;height:60px;border-radius:14px;border:2px solid var(--edge);background:rgba(42,27,61,.78);font-family:var(--display);font-size:18px;touch-action:none}
+.arrows button.down{grid-area:d;width:auto;height:40px;font-size:8px}
+.arrows button.on{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
+body.pad-stick .arrows{display:none}
+body:not(.pad-stick) .stick{display:none}
+body.pad-big .arrows button{width:80px;height:72px}
+body.pad-big .arrows button.down{width:auto;height:48px}
+body.pad-big .btns button{width:74px;height:74px;font-size:8px}
+.rotate{display:none;margin:0;font-size:14px;color:var(--dim);text-align:center}
+.panel .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.panel .grid2 button{min-width:0;padding:9px 8px;text-align:left;font-size:9px;line-height:1.5}
+.panel .grid2 button b{color:var(--gold)}
+.panel .grid2 button.main b{color:#2a0a1c}
+.panel .grid2 small{display:block;font-family:var(--body);font-size:13px;opacity:.8}
+@media (hover:none),(pointer:coarse){ .touch-only{display:inline-block} }
+@media (hover:none) and (orientation:portrait),(pointer:coarse) and (orientation:portrait){
+  .pad{flex-wrap:wrap}
+  .rotate{display:block;flex-basis:100%;padding-top:14px}
+}
+@media (hover:none) and (orientation:landscape),(pointer:coarse) and (orientation:landscape){
+  .arrows{pointer-events:auto;opacity:.75;gap:5px}
+  .arrows button{width:50px;height:46px}
+  .arrows button.down{height:30px}
+  body.pad-big .arrows button{width:58px;height:54px}
+  body.pad-big .btns button{width:58px;height:58px}
+  .pad{padding-left:6px}
+}
+
+/* v0.12 : trois boutons d'action, rappel permanent des touches sur ordinateur */
+.btns{grid-template-columns:repeat(3,auto);align-items:end}
+.btns button{width:70px;height:70px;font-size:8px}
+.btns button.big{width:84px;height:84px;font-size:10px}
+.keysbar{margin:0;padding:8px 16px 12px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-size:14px;color:var(--dim)}
+.keysbar kbd{font-family:var(--display);font-size:9px;color:var(--ink);border:1px solid var(--edge);padding:2px 5px;margin-right:4px}
+.help{display:none}
+@media (hover:none),(pointer:coarse){ .keysbar{display:none} }
+@media (hover:none) and (orientation:landscape),(pointer:coarse) and (orientation:landscape){
+  .btns{grid-template-columns:auto;justify-items:end}
+  .btns button{width:54px;height:54px;font-size:7px}
+  .btns button.big{width:64px;height:64px;font-size:8px}
+  body.pad-big .btns button{width:64px;height:64px}
+  body.pad-big .btns button.big{width:74px;height:74px}
+}
+body.pad-big .btns button.big{width:96px;height:96px}

@@ -22,6 +22,7 @@
   <span class="stat">TEMPS <b id="hTime">0:00</b></span>
   <span class="stat bar">GROOVE <span class="meter"><i id="hGroove" class="groove"></i></span></span>
   <span class="stat bar">ALERTE <span class="meter"><i id="hAlert"></i></span></span>
+  <button id="btnFull" type="button" class="touch-only">PLEIN ÉCRAN</button>
   <button id="btnPause" type="button" aria-label="Pause">II</button>
 </header>
 <main class="stage">
@@ -32,14 +33,20 @@
   <p id="fps" class="fps" hidden></p>
   <div class="overlay" id="overlay"><div class="panel" id="panel"></div></div>
 </main>
+<p class="keysbar" id="keysbar"></p>
 <nav class="pad" aria-label="Commandes tactiles">
+  <div class="arrows" data-slide>
+    <button type="button" data-s="d" class="down">BAS</button>
+    <button type="button" data-s="l" aria-label="Gauche">◀</button>
+    <button type="button" data-s="r" aria-label="Droite">▶</button>
+  </div>
   <div class="stick" id="stick"><div class="knob" id="knob"></div></div>
   <div class="btns">
     <button type="button" data-b="dance">DANSE</button>
-    <button type="button" data-b="act">ACTION</button>
-    <button type="button" data-b="slide">GLISSE</button>
+    <button type="button" data-b="act" id="btnAct">DISQUE</button>
     <button type="button" data-b="jump" class="big">SAUT</button>
   </div>
+  <p class="rotate">BAS en courant fait glisser. Plus confortable à l'horizontale : tourne le téléphone ou touche PLEIN ÉCRAN.</p>
 </nav>
 <script type="module" src="src/main.js"></script>
 </body>

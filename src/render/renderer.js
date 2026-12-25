@@ -309,6 +309,10 @@ export function createRenderer(cv, doc) {
         g.globalAlpha = p.hidden ? 0.4 : 1; sprite(f, x, y, p.w, p.h, p.face < 0); g.globalAlpha = 1;
         if (p.hidden && !p.crouch) for (let i = 0; i < 3; i++) R(g, Math.round(x) - 5 + i * 8, Math.round(y + p.h) - 32, 4, 32, '#9c2a50');
       }
+      if (game.prompt) {                         // rappel de l'action possible, au-dessus de Dex
+        const tw = Math.ceil(g.measureText(game.prompt).width) + 8, tx = Math.round(x + p.w / 2), ty = Math.round(y) - 20;
+        R(g, tx - tw / 2, ty, tw, 12, 'rgba(13,7,24,.88)'); R(g, tx - tw / 2, ty + 11, tw, 1, '#ffd23f'); g.fillStyle = '#ffd23f'; g.fillText(game.prompt, tx, ty + 9);
+      }
       for (const q of game.ghosts) if (q.away <= 0) {       // spectres
         const gx = Math.round(q.px + (q.x - q.px) * alpha), gy = Math.round(q.y);
         g.globalAlpha = 0.2; R(g, gx - 2, gy - 2, 18, 22, '#9af5e8'); g.globalAlpha = 0.75;

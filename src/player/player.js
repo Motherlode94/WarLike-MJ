@@ -1,7 +1,7 @@
 import { PH } from '../core/config.js';
 import { boxHits, moveBody, carry, landOnMovers } from '../physics/physics.js';
 
-export const NOISE = { run: 46, land: 90 };   // rayon du bruit, en pixels
+export const NOISE = { run: 36, land: 80 };   // rayon du bruit, en pixels
 
 export function makePlayer(x, y) {
   return { x, y, px: x, py: y, w: 10, h: 28, vx: 0, vy: 0, ground: false, face: 1, jumps: 0, coy: 0, buf: 0,
@@ -37,7 +37,9 @@ export function updatePlayer(p, inp, level, dt, ev) {
       }
     } else {
       const curtain = level.hides.some((h) => Math.abs(p.x + p.w / 2 - h.x) < 8 && Math.abs(p.y + p.h - h.y) < 2);
-      const wantLow = !!held.d && p.ground && !curtain;
+      // Bas appuyé en pleine course déclenche la glissade ; bas à l'arrêt accroupit (ou cache devant un rideau).
+      const slideNow = !p.crouch && p.ground && (pressed.slide || (pressed.d && mv !== 0 && !curtain));
+      const wantLow = !!held.d && p.ground && !curtain && !slideNow;
       if (p.crouch && !wantLow && canStand(p, level)) { p.crouch = false; p.y -= 14; p.h = 28; }
       else if (!p.crouch && wantLow) { p.crouch = true; p.h = 14; p.y += 14; }
       const hideCurtain = !!held.d && p.ground && curtain && !p.crouch;
@@ -46,7 +48,7 @@ export function updatePlayer(p, inp, level, dt, ev) {
       if (hideCurtain) p.vx = 0;
       else {
         p.vx = mv * (p.crouch ? PH.run * 0.45 : PH.run); if (mv) p.face = mv;
-        if (!p.crouch && pressed.slide && p.ground) { p.sliding = true; p.slideT = 0.42; p.h = 14; p.y += 14; p.vx = p.face * PH.slide; ev.slide = true; }
+        if (slideNow) { p.sliding = true; p.slideT = 0.42; p.h = 14; p.y += 14; p.vx = p.face * PH.slide; ev.slide = true; }
         else if (!p.crouch && pressed.dance && p.ground) {
           if (p.groove >= 40) { p.groove -= 40; p.dance = 1.1; p.vx = 0; ev.dance = true; } else ev.noGroove = true;
         }

@@ -23,7 +23,7 @@ test('dans un champ de réglage les touches ne pilotent pas le jeu', () => {
 });
 test('réaffecter une touche la retire des autres actions et se capture une seule fois', () => {
   const k = rebind(DEFAULT_KEYS, 'dance', 'KeyX');
-  assert.deepEqual(k.dance, ['KeyX']); assert.deepEqual(k.act, ['KeyE']); assert.deepEqual(DEFAULT_KEYS.act, ['KeyX', 'KeyE'], 'les valeurs par défaut ne changent pas');
+  assert.deepEqual(k.dance, ['KeyX']); assert.ok(!k.act.includes('KeyX')); assert.ok(k.act.includes('KeyE')); assert.ok(DEFAULT_KEYS.act.includes('KeyX'), 'les valeurs par défaut ne changent pas');
   const { win, doc, key } = fake(), input = createInput(doc, win);
   let got; input.capture((c) => { got = c; });
   key('keydown', 'KeyJ'); assert.equal(got, 'KeyJ');

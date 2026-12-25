@@ -47,3 +47,13 @@ test('un rayon s\'arrête au premier mur', () => {
   assert.equal(solidAt(L, 56, 11), true, 'la porte est fermée au départ');
   L.doorOpen = true; assert.equal(solidAt(L, 56, 11), false);
 });
+
+test('bas en pleine course fait glisser, bas à l\'arrêt accroupit', () => {
+  const L = buildClub(), p = makePlayer(5 * T, 13 * T - 28);
+  run(p, L, 5); run(p, L, 10, { held: { r: 1 }, pressed: {} });
+  const ev = {}; updatePlayer(p, { held: { r: 1, d: 1 }, pressed: { d: 1 } }, L, DT, ev);
+  assert.equal(ev.slide, true); assert.equal(p.sliding, true); assert.equal(p.crouch, false);
+  const q = makePlayer(5 * T, 13 * T - 28); run(q, L, 5);
+  const ev2 = {}; updatePlayer(q, { held: { d: 1 }, pressed: { d: 1 } }, L, DT, ev2);
+  assert.equal(ev2.slide, undefined); assert.equal(q.crouch, true);
+});

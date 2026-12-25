@@ -28,8 +28,11 @@ const storage = (() => { try { return window.localStorage; } catch (e) { return 
 const save = load(storage);
 let keys = save.keys || DEFAULT_KEYS, waitingKey = null;
 const input = createInput(document, window, keys);
-const AWARE = { easy: 0.6, normal: 1, hard: 1.5 };
-const KEY_LABELS = { l: 'Gauche', r: 'Droite', d: 'Bas (cacher, s\'accroupir)', jump: 'Saut, monter', slide: 'Glissade', act: 'Action', dance: 'Danse', pause: 'Pause' };
+// Tranquille : gardes lents à repérer, cinq cœurs, vies illimitées, boss vulnérables plus longtemps.
+const DIFF = { easy: { aware: 0.5, hp: 5, lives: Infinity, ease: 1.5 }, normal: { aware: 0.8, hp: 4, lives: 5, ease: 1.2 }, hard: { aware: 1.3, hp: 3, lives: 3, ease: 1 } };
+const diff = () => DIFF[save.settings.difficulty] || DIFF.easy;
+const tune = (L) => { L.aware = diff().aware; L.ease = diff().ease; };
+const KEY_LABELS = { l: 'Gauche', r: 'Droite', d: 'Bas (cacher, s\'accroupir, glisser)', jump: 'Saut, monter', slide: 'Glissade (touche directe)', act: 'Action', dance: 'Danse', pause: 'Pause' };
 const keyName = (c) => ({ ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: 'Espace', ShiftLeft: 'Maj gauche', ShiftRight: 'Maj droite', Escape: 'Échap' })[c] || c.replace(/^Key|^Digit/, '');
 const renderer = createRenderer($('cv'), document);
 if (!OUTFITS[save.outfit]) save.outfit = 'scene';
@@ -40,7 +43,7 @@ let toastT = 0;
 const say = (t) => { $('toast').textContent = t; $('toast').hidden = false; toastT = 1.8; };
 
 function loadLevel(i) {
-  game.idx = i; game.level = LEVELS[i](); game.level.aware = AWARE[save.settings.difficulty] || 1; game.startScore = game.score;
+  game.idx = i; game.level = LEVELS[i](); tune(game.level); game.startScore = game.score;
   renderer.setLevel(game.level);
   game.guards = game.level.guards.map(makeGuard);
   game.cams = game.level.cams.map((c, n) => ({ ...c, ph: n * 1.7, ang: Math.PI / 2, aw: 0, cool: 0, sees: false }));
@@ -48,14 +51,41 @@ function loadLevel(i) {
   game.ghosts = (game.level.ghosts || []).map(makeGhost);
   game.sentinel = game.level.sentinel ? makeSentinel(game.level.sentinel) : null;
   game.producer = game.level.producer ? makeProducer(game.level.producer) : null;
-  game.p = makePlayer(game.level.spawn.x, game.level.spawn.y);
+  game.p = makePlayer(game.level.spawn.x, game.level.spawn.y); game.p.hp = diff().hp;
   game.safe = null; game.time = 0; game.tapes = 0; game.cp = -1; game.alarms = 0; game.disc = null; game.ring = 0; game.exitOpen = false; game.cam.x = game.cam.px = 0;
 }
-function newGame(i) { game.score = 0; game.lives = 3; loadLevel(i); start(); }
-function start() { game.state = 'play'; ui.hide(); audio.unlock(save.settings); audio.music(true, game.idx); }
+function newGame(i) { game.score = 0; game.lives = diff().lives; loadLevel(i); start(); }
+function start() { game.state = 'play'; ui.hide(); audio.unlock(save.settings); audio.music(true, game.idx); if (save.last !== game.idx) { save.last = game.idx; store(storage, save); } }
+// Rappel affiché au-dessus de Dex quand une action est possible à cet endroit.
+function promptFor() {
+  const p = game.p, L = game.level, pc = p.x + p.w / 2, feet = p.y + p.h, mid = p.y + p.h / 2, b = game.boss, pr = game.producer;
+  if (p.hidden || p.climb || p.dance > 0 || p.sliding) return '';
+  if (pr && tired(pr) && Math.abs(pr.x + 10 - pc) < 30) return 'ACTION: frapper';
+  if (b && vulnerable(b) && Math.abs(b.x + 10 - pc) < 30 && Math.abs(b.y + b.h - feet) < 8) return 'ACTION: frapper';
+  if (game.guards.some((q) => q.state !== 'stun' && Math.abs(q.x + 6 - pc) < 22 && Math.abs(q.y + q.h - feet) < 6 && (q.state === 'groove' || (q.state !== 'alert' && (pc - q.x - 6) * q.dir < 0)))) return 'ACTION: assommer';
+  if ((L.consoles || []).some((c) => !c.on && Math.hypot(c.x - pc, c.y - mid) < 22) || (L.sw && !L.switchOn && Math.hypot(L.sw.x - pc, L.sw.y - mid) < 22)) return 'ACTION: activer';
+  if (p.ground && !p.crouch && L.hides.some((h) => Math.abs(pc - h.x) < 8 && Math.abs(feet - h.y) < 2)) return 'BAS: se cacher';
+  if ((L.ladders || []).some((l) => Math.abs(pc - l.x) < 8 && feet > l.y0 + 1 && p.y < l.y1)) return 'SAUT: monter';
+  if (p.ground && !p.crouch && (L.shadows || []).some((s) => pc > s.x0 && pc < s.x1 && Math.abs(feet - s.y) < 2)) return 'BAS: invisible';
+  return '';
+}
+// Rappel permanent des touches sous l'image, sur ordinateur, avec les touches réellement affectées.
+function keysBar() {
+  const k = (id) => (keys[id] || []).slice(0, 1).map(keyName).join('') || '—';
+  $('keysbar').innerHTML = [[k('l') + ' ' + k('r'), 'bouger'], [k('jump'), 'sauter, monter'], [k('d'), 'se baisser, se cacher ; en courant : glisser'], [k('act'), 'action'], [k('dance'), 'danser'], [k('pause'), 'pause']]
+    .map(([a, b]) => `<span><kbd>${a}</kbd> ${b}</span>`).join('');
+}
+function applyPad() { document.body.classList.toggle('pad-stick', save.settings.pad === 'stick'); document.body.classList.toggle('pad-big', !!save.settings.big); }
+function fullscreen() {
+  try {
+    if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
+    const done = () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} };
+    const r = document.documentElement.requestFullscreen(); if (r && r.then) r.then(done).catch(() => {});
+  } catch (e) {}
+}
 function respawn() {
   const L = game.level, at = game.cp < 0 ? L.spawn : L.checkpoints[game.cp], groove = Math.max(50, game.p.groove);
-  game.p = makePlayer(at.x, at.y); game.p.groove = groove; game.p.inv = 1.5;
+  game.p = makePlayer(at.x, at.y); game.p.groove = groove; game.p.inv = 2; game.p.hp = diff().hp;
   game.guards.forEach((g) => { g.x = g.px = g.home; g.state = 'patrol'; g.aw = 0; g.timer = 0; });
   if (game.sentinel && !game.sentinel.down) { game.sentinel.active = false; game.sentinel.aw = 0; }
   if (game.producer && game.producer.state !== 'down') { const hp = game.producer.hp; game.producer = makeProducer(L.producer); game.producer.hp = hp; }
@@ -63,7 +93,7 @@ function respawn() {
 }
 function hurt(from) {
   const p = game.p; if (p.inv > 0) return;
-  p.hp--; p.inv = 1.5; p.vy = -180; p.vx = (p.x < from.x ? -1 : 1) * 60; game.flash = 1; audio.sfx('hurt');
+  p.hp--; p.inv = 2; p.vy = -180; p.vx = (p.x < from.x ? -1 : 1) * 60; game.flash = 1; audio.sfx('hurt');
   renderer.burst(p.x + 5, p.y + 10, '#ff5a4d', 10);
   if (p.hp > 0) return;
   game.lives--;
@@ -72,7 +102,7 @@ function hurt(from) {
 }
 function persist() { if (game.score > save.best) save.best = game.score; store(storage, save); }
 function finish() {
-  const p = game.p, base = game.score, timeBonus = Math.max(0, 600 - Math.round(game.time * 4)), ghost = game.alarms ? 0 : 300, health = p.hp * 50 + game.lives * 100;
+  const p = game.p, base = game.score, timeBonus = Math.max(0, 600 - Math.round(game.time * 4)), ghost = game.alarms ? 0 : 300, health = p.hp * 50 + (isFinite(game.lives) ? game.lives * 100 : 0);
   game.score += timeBonus + ghost + health;
   const record = game.score > save.best, last = game.idx === LEVELS.length - 1;
   save.unlocked = Math.max(save.unlocked || 0, Math.min(game.idx + 1, LEVELS.length - 1));
@@ -205,8 +235,8 @@ function simulate(inp, dt) {
     else if (!n.on && n.respawn) { n.t -= dt; if (n.t <= 0) n.on = true; }
   }
   if (near(L.gold, 14)) { L.gold.on = false; game.score += 500; save.secretFound = true; audio.sfx('win'); renderer.burst(L.gold.x, L.gold.y, '#ffd23f', 16); say('Passage secret : bande d\'or +500'); }
-  p.groove = Math.min(100, p.groove + 3 * dt);
-  L.checkpoints.forEach((c, i) => { if (i > game.cp && p.x > c.x && Math.abs(p.y - c.y) < 40) { game.cp = i; say('Repère atteint'); } });
+  p.groove = Math.min(100, p.groove + 5 * dt);
+  L.checkpoints.forEach((c, i) => { if (i > game.cp && p.x > c.x && Math.abs(p.y - c.y) < 40) { game.cp = i; p.hp = diff().hp; say('Repère atteint : santé rendue'); } });
   game.exitOpen = game.tapes === L.tapes.length && (!boss || boss.state === 'down') && (!sn || sn.down) && (!pr || pr.state === 'down');
   if (game.exitOpen && p.ground && Math.abs(pc - L.exit - 8) < 9 && Math.abs(p.y + p.h - (L.exitY ?? (L.h - 1) * T)) < 2) finish();
   game.cam.px = game.cam.x;
@@ -217,12 +247,15 @@ function simulate(inp, dt) {
 }
 function hud() {
   const { p, level: L, boss } = game;
-  $('hHp').textContent = '♥'.repeat(Math.max(0, p.hp)) + '♡'.repeat(3 - Math.max(0, p.hp));
-  $('hLives').textContent = game.lives; $('hScore').textContent = game.score;
+  $('hHp').textContent = '♥'.repeat(Math.max(0, p.hp)) + '♡'.repeat(Math.max(0, diff().hp - Math.max(0, p.hp)));
+  $('hLives').textContent = isFinite(game.lives) ? game.lives : '∞';
+  const verb = game.prompt && game.prompt.startsWith('ACTION') ? game.prompt.slice(8).toUpperCase() : 'DISQUE';
+  if ($('btnAct').textContent !== verb) $('btnAct').textContent = verb; $('hScore').textContent = game.score;
   $('hTapes').textContent = game.tapes + '/' + L.tapes.length; $('hTime').textContent = fmtTime(game.time);
   $('hGroove').style.width = p.groove + '%';
   const al = Math.max(0, ...game.guards.map((g) => (g.state === 'alert' ? 1 : g.aw)), ...game.cams.map((m) => m.aw));
   $('hAlert').style.width = al * 100 + '%'; $('hAlert').style.background = al > 0.6 ? 'var(--alarm)' : 'var(--gold)';
+  game.prompt = save.settings.hints && game.state === 'play' ? promptFor() : '';
   const hint = save.settings.hints && game.state === 'play' && (L.hints || []).find((h) => p.x >= h.x0 && p.x < h.x1);
   $('hint').hidden = !hint; if (hint) $('hint').textContent = hint.text;
   const sn = game.sentinel;
@@ -235,29 +268,32 @@ function hud() {
 const ui = createUI(document, {
   save: () => save,
   levels: () => NAMES,
-  outfits: () => Object.entries(OUTFITS).map(([id, o]) => ({ id, label: o.label, open: !o.need || !!save[o.need],
+  outfits: () => Object.entries(OUTFITS).map(([id, o]) => ({ id, label: o.label, open: !o.need || !!save[o.need] || (o.need === 'unlocked' && !!(save.levels || {})[0]),
     hint: o.need === 'secretFound' ? 'trouve une bande d\'or' : 'termine le niveau 1' })),
-  settings() { audio.volume(save.settings.music, save.settings.sfx); game.lights = save.settings.lights; if (game.level) game.level.aware = AWARE[save.settings.difficulty] || 1; store(storage, save); },
+  settings() { audio.volume(save.settings.music, save.settings.sfx); game.lights = save.settings.lights; if (game.level) tune(game.level); applyPad(); keysBar(); store(storage, save); },
   keys: () => Object.keys(KEY_LABELS).map((id) => ({ id, label: KEY_LABELS[id], keys: (keys[id] || []).map(keyName).join(' · ') || 'aucune', waiting: waitingKey === id })),
   action(a) {
     if (a === 'play') newGame(0);
+    else if (a === 'continue') newGame(Math.min(save.last || 0, LEVELS.length - 1));
     else if (a === 'retry') newGame(game.idx);
-    else if (a === 'key:reset') { keys = DEFAULT_KEYS; save.keys = null; input.setKeys(keys); store(storage, save); ui.show('keys'); }
+    else if (a === 'key:reset') { keys = DEFAULT_KEYS; save.keys = null; input.setKeys(keys); store(storage, save); keysBar(); ui.show('keys'); }
     else if (a.startsWith('key:')) {
       waitingKey = a.slice(4); ui.show('keys');
-      input.capture((code) => { if (code) { keys = rebind(keys, waitingKey, code); save.keys = keys; input.setKeys(keys); store(storage, save); } waitingKey = null; ui.show('keys'); });
+      input.capture((code) => { if (code) { keys = rebind(keys, waitingKey, code); save.keys = keys; input.setKeys(keys); store(storage, save); keysBar(); } waitingKey = null; ui.show('keys'); });
     }
     else if (a.startsWith('level:')) newGame(+a.slice(6));
     else if (a.startsWith('outfit:')) { save.outfit = a.slice(7); renderer.setOutfit(save.outfit); store(storage, save); ui.show('outfits'); }
     else if (a === 'next') { loadLevel(game.idx + 1); start(); }
     else if (a === 'resume') start();
     else if (a === 'quit') { game.state = 'menu'; audio.music(false); loadLevel(0); ui.show('menu'); }
-    else if (a === 'fullscreen') { try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); } catch (e) {} }
+    else if (a === 'fullscreen') fullscreen();
   },
 });
 function pause() { if (game.state !== 'play') return; game.state = 'pause'; audio.music(false); ui.show('pause'); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); audio.suspend(); } else audio.resume(); });
 $('btnPause').addEventListener('click', pause);
+$('btnFull').addEventListener('click', fullscreen);
+applyPad(); keysBar();
 
 // Boucle : simulation à pas fixe, rendu interpolé.
 const showFps = new URLSearchParams(location.search).has('fps');
@@ -283,7 +319,7 @@ function boot(d) {
   loadLevel(d && d.playing ? Math.min(d.idx | 0, LEVELS.length - 1) : 0);
   if (d && d.playing) {
     const L = game.level;
-    game.score = d.score | 0; game.lives = d.lives || 3; game.cp = Math.min(d.cp ?? -1, L.checkpoints.length - 1); game.time = d.time || 0;
+    game.score = d.score | 0; game.lives = d.lives == null ? diff().lives : d.lives; game.cp = Math.min(d.cp ?? -1, L.checkpoints.length - 1); game.time = d.time || 0;
     (d.tapes || []).forEach((on, i) => { if (L.tapes[i] && !on) { L.tapes[i].on = false; game.tapes++; } });
     if (d.door) L.doorOpen = L.switchOn = true;
     if (d.gold === false) L.gold.on = false;
@@ -295,7 +331,7 @@ function boot(d) {
   } else ui.show('menu');
   requestAnimationFrame(frame);
 }
-if (hot && hot.snapshot) hot.snapshot(() => ({ playing: game.state === 'play' || game.state === 'pause', idx: game.idx, score: game.score, lives: game.lives, cp: game.cp, time: game.time,
+if (hot && hot.snapshot) hot.snapshot(() => ({ playing: game.state === 'play' || game.state === 'pause', idx: game.idx, score: game.score, lives: isFinite(game.lives) ? game.lives : null, cp: game.cp, time: game.time,
   tapes: game.level.tapes.map((t) => t.on), door: game.level.doorOpen, gold: game.level.gold.on, bossHp: game.boss ? game.boss.hp : null,
   consoles: (game.level.consoles || []).map((c) => c.on), prodHp: game.producer ? game.producer.hp : null }));
 if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});

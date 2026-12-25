@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## 0.12.0
+
+- Difficulté « Tranquille » par défaut ; gardes, boss et santé rééquilibrés.
+- Bas en courant fait glisser : un bouton de moins. Bouton d'action au libellé contextuel.
+- Touches de rechange au clavier, rappel des touches sous l'image.
+- Les anciennes sauvegardes repassent en « Tranquille » et retrouvent les touches par défaut ; la progression est conservée.
+- 54 tests automatisés.
+
+## 0.11.0
+
+- Menu principal simplifié, navigation « Retour » par pile d'écrans.
+- Tous les niveaux accessibles ; reprise au dernier niveau joué.
+- Rappel contextuel des actions au-dessus de Dex.
+- Flèches tactiles avec glissement du pouce, option grands boutons, bouton plein écran.
+
 ## 0.10.0
 
 - Boss final « Le Producteur » au niveau 8, à la place du duo Chef et Sentinelle.

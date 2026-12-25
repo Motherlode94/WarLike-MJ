@@ -2,7 +2,7 @@
 
 Jeu d'arcade original de plateforme et d'infiltration en 2D, pixel art 16 bits, jouable dans le navigateur sur PC, Android et tablette.
 
-Le héros, **Dex**, est un personnage original créé pour ce projet : un danseur au casque audio qui s'infiltre dans le Club Minuit pour récupérer huit bandes volées. Les sprites, les décors, la musique et le code sont originaux ; le jeu ne représente aucune personne réelle et ne reprend aucun jeu existant.
+Le héros, **Dex**, est un personnage original créé pour ce projet : un danseur au casque audio qui s'infiltre dans le Club Minuit puis dans la Rue des Néons pour récupérer des bandes volées. Les sprites, les décors, la musique et le code sont originaux ; le jeu ne représente aucune personne réelle et ne reprend aucun jeu existant.
 
 ## Jouer
 
@@ -23,6 +23,12 @@ Puis ouvrir http://localhost:8080. Ajouter `?fps` à l'adresse pour afficher le 
 | Assommer de dos, actionner, sinon lancer un disque (15 de groove) | X | X | ACTION |
 | Danser (40 de groove) | C | Y | DANSE |
 | Pause | Échap | Start | bouton II |
+
+## Contenu de la v0.3.0
+
+- Niveau 2, « Rue des Néons » : rue, monte-charge, deux toits reliés par une nacelle mobile, ruelle avec bande d'or, arène finale.
+- Boss « Le Chef » : il prend son élan et charge. Il faut esquiver pour qu'il s'écrase contre un mur, ou le faire danser, puis le frapper ; trois coups.
+- Plateformes mobiles, enchaînement des niveaux, niveau 2 accessible depuis le menu une fois débloqué.
 
 ## Contenu de la v0.2.0
 
@@ -48,8 +54,8 @@ Canvas 2D et modules JavaScript, sans dépendance. Simulation à pas fixe (60 pa
 src/core      constantes
 src/physics   collisions et lancer de rayon
 src/player    déplacements et capacités de Dex
-src/ai        gardes : vision et états
-src/level     données du niveau
+src/ai        gardes et boss : vision, ouïe, états
+src/level     données des niveaux
 src/render    atlas de sprites et rendu
 src/input     clavier, manette, tactile
 src/audio     musique et bruitages
@@ -66,12 +72,13 @@ npm test
 
 | Type | État |
 | --- | --- |
-| Automatisés (Node, 26 tests) : collisions, glissade, accroupissement, sauts, vision, ouïe et états des gardes, distraction, intégrité du niveau, sauvegarde | exécutés, tous réussis |
+| Automatisés (Node, 33 tests) : collisions, glissade, accroupissement, sauts, plateformes mobiles, vision, ouïe et états des gardes, distraction, boss, intégrité des deux niveaux, sauvegarde | exécutés, tous réussis |
 | Navigateur émulé, PC (Chromium sans écran, 900 × 560) : chargement, lancement d'une partie, déplacement, 60 images par seconde | une exécution en v0.1.0, sans erreur de script |
 | Navigateur émulé, téléphone en portrait (412 × 800, tactile simulé) : joystick maintenu et bouton ACTION appuyés en même temps, accroupissement | une exécution en v0.2.0, sans erreur de script |
 | Appareils physiques (téléphone Android, tablette, manette réelle) | **non faits** |
 | Manette, mode paysage tactile, mode hors ligne, installation PWA | codés, **non vérifiés** |
-| Niveau joué de bout en bout par une personne | **non fait** |
+| Navigateur émulé, PC, niveau 2 : chargement, décor, activation du boss dans l'arène | une exécution en v0.3.0, sans erreur de script ; la montée en monte-charge n'y a pas été confirmée (elle l'est par un test automatisé) |
+| Niveaux joués de bout en bout par une personne, combat de boss complet | **non faits** |
 
 ## Déploiement Cloudflare Pages (offre gratuite)
 

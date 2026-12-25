@@ -1,5 +1,5 @@
 import { PH } from '../core/config.js';
-import { boxHits, moveBody } from '../physics/physics.js';
+import { boxHits, moveBody, carry, landOnMovers } from '../physics/physics.js';
 
 export const NOISE = { run: 46, land: 90 };   // rayon du bruit, en pixels
 
@@ -12,6 +12,7 @@ const canStand = (p, level) => !boxHits(level, p.x, p.y - 14, p.w, 28);
 export function updatePlayer(p, inp, level, dt, ev) {
   const { held, pressed } = inp;
   p.px = p.x; p.py = p.y; p.noise = 0;
+  carry(level, p);
   if (p.inv > 0) p.inv -= dt;
   const mv = (held.r ? 1 : 0) - (held.l ? 1 : 0);
   if (p.dance > 0) { p.dance -= dt; p.vx = 0; }
@@ -23,7 +24,7 @@ export function updatePlayer(p, inp, level, dt, ev) {
         else { if (mv) p.face = mv; p.vx = p.face * 110; }   // coincé sous un plafond bas : on continue de glisser
       }
     } else {
-      const curtain = level.hides.some((h) => Math.abs(p.x + p.w / 2 - h) < 8);
+      const curtain = level.hides.some((h) => Math.abs(p.x + p.w / 2 - h.x) < 8 && Math.abs(p.y + p.h - h.y) < 2);
       const wantLow = !!held.d && p.ground && !curtain;
       if (p.crouch && !wantLow && canStand(p, level)) { p.crouch = false; p.y -= 14; p.h = 28; }
       else if (!p.crouch && wantLow) { p.crouch = true; p.h = 14; p.y += 14; }
@@ -46,8 +47,9 @@ export function updatePlayer(p, inp, level, dt, ev) {
   }
   p.buf -= dt;
   p.vy = Math.min(p.vy + PH.g * dt, PH.maxFall);
-  const wasAir = !p.ground, fall = p.vy;
+  const wasAir = !p.ground, fall = p.vy, bottom = p.y + p.h;
   moveBody(level, p, dt);
+  if (!p.ground) landOnMovers(level, p, bottom); else p.on = null;
   if (p.ground) {
     p.coy = 0.09; p.jumps = 0;
     if (wasAir) { ev.land = true; if (fall > 330) p.noise = NOISE.land; }

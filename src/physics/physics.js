@@ -31,6 +31,31 @@ export function moveBody(level, b, dt) {
   }
   b.y = ny;
 }
+// Plateformes mobiles : va-et-vient lissé entre (ax, ay) et (bx, by).
+export function updateMovers(level, dt) {
+  for (const m of level.movers || []) {
+    m.px = m.x; m.py = m.y; m.t += dt * m.speed;
+    const k = (1 - Math.cos(m.t)) / 2;
+    m.x = m.ax + (m.bx - m.ax) * k; m.y = m.ay + (m.by - m.ay) * k; m.dx = m.x - m.px; m.dy = m.y - m.py;
+  }
+}
+// À appeler avant de déplacer le corps : il suit la plateforme sur laquelle il se tient.
+export function carry(level, b) {
+  const m = b.on; if (!m) return;
+  if (!boxHits(level, b.x + m.dx, b.y, b.w, b.h)) b.x += m.dx;
+  b.y = m.y - b.h;
+}
+// À appeler après moveBody : on ne se pose sur une plateforme mobile que par le dessus.
+export function landOnMovers(level, b, prevBottom) {
+  b.on = null;
+  if (b.vy < 0) return;
+  for (const m of level.movers || []) {
+    const bottom = b.y + b.h;
+    if (b.x + b.w > m.x && b.x < m.x + m.w && prevBottom <= m.y + 3 && bottom >= m.y && bottom <= m.y + 12) {
+      b.y = m.y - b.h; b.vy = 0; b.ground = true; b.on = m; return;
+    }
+  }
+}
 // Distance parcourue par un rayon avant le premier obstacle (max si rien).
 export function castRay(level, ox, oy, ang, max) {
   const dx = Math.cos(ang) * 2, dy = Math.sin(ang) * 2;

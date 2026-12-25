@@ -7,12 +7,12 @@ export function createUI(doc, handlers) {
   let back = 'menu', data = null;
   const btn = (act, label, main) => `<button type="button" data-act="${act}"${main ? ' class="main"' : ''}>${label}</button>`;
   const screens = {
-    menu: (s) => `<h2>WarLike Groove</h2><p class="tag">Club Minuit · infiltration en rythme</p>
-      <p>Dex doit récupérer les 8 bandes volées et quitter le club par la sortie des artistes, sans se faire prendre. Courir s'entend : accroupis-toi près des gardes.</p>
-      <div class="col">${btn('play', 'Nouvelle partie', 1)}${btn('records', 'Records')}${btn('settings', 'Paramètres')}${btn('help', 'Commandes')}</div>
-      <p class="tag">v0.2.0${s.best ? ' · record ' + s.best : ''}</p>`,
+    menu: (s) => `<h2>WarLike Groove</h2><p class="tag">Infiltration en rythme · 2 niveaux</p>
+      <p>Dex doit récupérer les bandes volées, du Club Minuit à la Rue des Néons, sans se faire prendre. Courir s'entend : accroupis-toi près des gardes.</p>
+      <div class="col">${btn('play', 'Nouvelle partie', 1)}${s.unlocked ? btn('level2', 'Niveau 2 : Rue des Néons') : ''}${btn('records', 'Records')}${btn('settings', 'Paramètres')}${btn('help', 'Commandes')}</div>
+      <p class="tag">v0.3.0${s.best ? ' · record ' + s.best : ''}</p>`,
     records: (s) => `<h2>Records</h2><p>Meilleur score : <b>${s.best || '—'}</b><br>Meilleur temps : <b>${s.bestTime ? fmtTime(s.bestTime) : '—'}</b><br>
-      Niveau terminé : <b>${s.cleared ? 'oui' : 'pas encore'}</b><br>Passage secret : <b>${s.secretFound ? 'trouvé' : 'pas encore'}</b></p><div class="col">${btn('back', 'Retour', 1)}</div>`,
+      Jeu terminé : <b>${s.cleared ? 'oui' : 'pas encore'}</b><br>Niveau 2 débloqué : <b>${s.unlocked ? 'oui' : 'pas encore'}</b><br>Passage secret : <b>${s.secretFound ? 'trouvé' : 'pas encore'}</b></p><div class="col">${btn('back', 'Retour', 1)}</div>`,
     settings: (s) => `<h2>Paramètres</h2>
       <label for="setMusic">Musique <input id="setMusic" type="range" min="0" max="1" step="0.1" value="${s.settings.music}"></label>
       <label for="setSfx">Bruitages <input id="setSfx" type="range" min="0" max="1" step="0.1" value="${s.settings.sfx}"></label>
@@ -21,13 +21,13 @@ export function createUI(doc, handlers) {
     help: () => `<h2>Commandes</h2><p class="keys">
       <b>Bouger</b> flèches ou A/D · manche · joystick tactile<br><b>Sauter (deux fois en l'air)</b> Espace · bouton A<br>
       <b>Glisser sous un obstacle</b> Maj · bouton B<br><b>Se cacher derrière un rideau, s'accroupir ailleurs</b> bas<br>
-      <b>Assommer de dos, actionner, sinon lancer un disque (15 de groove)</b> X · bouton X<br><b>Danser pour charmer les gardes (40 de groove)</b> C · bouton Y<br><b>Pause</b> Échap · Start</p>
+      <b>Assommer de dos, actionner, sinon lancer un disque (15 de groove)</b> X · bouton X<br><b>Danser pour charmer les gardes (40 de groove)</b> C · bouton Y<br><b>Pause</b> Échap · Start</p><p class="keys"><b>Le Chef</b> esquive sa charge pour qu'il s'écrase contre un mur, ou fais-le danser, puis frappe.</p>
       <div class="col">${btn('back', 'Retour', 1)}</div>`,
     pause: () => `<h2>Pause</h2><div class="col">${btn('resume', 'Reprendre', 1)}${btn('settings', 'Paramètres')}${btn('help', 'Commandes')}${btn('quit', 'Menu principal')}</div>`,
-    over: (s, d) => `<h2>Rideau !</h2><p>Dex s'est fait sortir du club. Score : <b>${d.score}</b>.</p><div class="col">${btn('play', 'Recommencer', 1)}${btn('quit', 'Menu principal')}</div>`,
-    result: (s, d) => `<h2>Mission réussie</h2><p class="keys">Bandes et objets : <b>${d.base}</b><br>Bonus de temps (${fmtTime(d.time)}) : <b>+${d.timeBonus}</b><br>
+    over: (s, d) => `<h2>Rideau !</h2><p>Dex s'est fait sortir du club. Score : <b>${d.score}</b>.</p><div class="col">${btn('retry', 'Recommencer le niveau', 1)}${btn('quit', 'Menu principal')}</div>`,
+    result: (s, d) => `<h2>${d.next ? d.name + ' : réussi' : 'Mission réussie'}</h2><p class="keys">Bandes et objets : <b>${d.base}</b><br>Bonus de temps (${fmtTime(d.time)}) : <b>+${d.timeBonus}</b><br>
       Bonus fantôme (aucune alerte) : <b>+${d.ghost}</b><br>Santé et vies : <b>+${d.health}</b><br>Passage secret : <b>${d.secret ? 'trouvé' : 'non trouvé'}</b><br>
-      Score final : <b>${d.score}</b>${d.record ? ' · nouveau record' : ''}</p><div class="col">${btn('play', 'Rejouer', 1)}${btn('quit', 'Menu principal')}</div>`,
+      Score final : <b>${d.score}</b>${d.record ? ' · nouveau record' : ''}</p><div class="col">${d.next ? btn('next', 'Niveau suivant', 1) : btn('play', 'Rejouer', 1)}${btn('quit', 'Menu principal')}</div>`,
   };
   const api = {
     current: null,

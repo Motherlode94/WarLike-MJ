@@ -2,27 +2,34 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { T, DT } from '../src/core/config.js';
 import { buildClub } from '../src/level/club.js';
+import { buildStreet } from '../src/level/street.js';
+import { updateMovers } from '../src/physics/physics.js';
+const ALL = [buildClub, buildStreet];
 import { boxHits, solidAt } from '../src/physics/physics.js';
 import { makePlayer, updatePlayer } from '../src/player/player.js';
 
 test('aucun objet ni point de départ n\'est dans un mur', () => {
-  const L = buildClub();
-  assert.equal(boxHits(L, L.spawn.x, L.spawn.y, 10, 28), false);
-  for (const o of [...L.tapes, ...L.notes, L.gold, L.sw]) assert.equal(solidAt(L, Math.floor(o.x / T), Math.floor(o.y / T)), false, JSON.stringify(o));
-  for (const x of L.checkpoints) assert.equal(boxHits(L, x, L.spawn.y, 10, 28), false);
-  assert.equal(L.tapes.length, 8);
+  for (const L of ALL.map((f) => f())) {
+    assert.equal(boxHits(L, L.spawn.x, L.spawn.y, 10, 28), false);
+    for (const o of [...L.tapes, ...L.notes, L.gold, ...(L.sw ? [L.sw] : [])]) assert.equal(solidAt(L, Math.floor(o.x / T), Math.floor(o.y / T)), false, L.name + JSON.stringify(o));
+    for (const c of L.checkpoints) { assert.equal(boxHits(L, c.x, c.y, 10, 28), false); assert.equal(boxHits(L, c.x, c.y + 2, 10, 28), true, 'repère posé sur un sol'); }
+    for (const h of L.hides) assert.equal(solidAt(L, Math.floor(h.x / T), Math.floor(h.y / T)), true, 'rideau posé sur un sol');
+    assert.equal(boxHits(L, L.exit, (L.h - 1) * T - 28, 10, 28), false);
+    if (L.boss) assert.equal(boxHits(L, L.boss.x, L.boss.y, 20, 32), false);
+  }
+  assert.equal(buildClub().tapes.length, 8); assert.equal(buildStreet().tapes.length, 6);
 });
 test('chaque garde a un sol sous toute sa ronde', () => {
-  const L = buildClub();
-  for (const [a, b, row] of L.guards) for (let x = a; x <= b; x++) {
-    assert.equal(solidAt(L, x, row + 1), true, `sol manquant en ${x},${row + 1}`);
+  for (const L of ALL.map((f) => f())) for (const [a, b, row] of L.guards) for (let x = a; x <= b; x++) {
+    assert.equal(solidAt(L, x, row + 1), true, `${L.name} : sol manquant en ${x},${row + 1}`);
     assert.equal(solidAt(L, x, row), false); assert.equal(solidAt(L, x, row - 1), false);
   }
 });
-// Joue une suite de commandes et vérifie que les passages clés du niveau sont franchissables.
+// Joue une suite de commandes (les plateformes mobiles avancent en même temps) et vérifie que les passages clés du niveau sont franchissables.
 function play(p, L, script) {
   for (const [frames, held, press] of script) for (let i = 0; i < frames; i++) {
     const pressed = {}; if (i === 0 && press) pressed[press] = 1;
+    updateMovers(L, DT);
     updatePlayer(p, { held: Object.fromEntries((held || '').split(',').filter(Boolean).map((k) => [k, 1])), pressed }, L, DT, {});
   }
 }
@@ -64,4 +71,25 @@ test('les passerelles de la zone finale s\'enchaînent', () => {
   const L = buildClub(), p = makePlayer(79 * T, 10 * T - 28);
   play(p, L, [[5], [1, 'r', 'jump'], [45, 'r'], [30]]);
   assert.equal(p.y + p.h, 7 * T, 'y=' + (p.y + p.h) + ' x=' + p.x);
+});
+
+test('le monte-charge emmène Dex de la rue jusqu\'au toit', () => {
+  const L = buildStreet(), p = makePlayer(28 * T + 10, 13 * T - 28);
+  play(p, L, [[3], [1, '', 'jump'], [40]]);
+  assert.ok(p.on, 'posé sur le monte-charge, y=' + (p.y + p.h));
+  let top = 999; for (let i = 0; i < 300; i++) { play(p, L, [[1]]); top = Math.min(top, p.y + p.h); }
+  assert.ok(top <= 5 * T + 1, 'hauteur atteinte ' + top); assert.ok(p.on, 'toujours dessus');
+  while (p.y + p.h > 5 * T + 0.5) play(p, L, [[1]]);
+  play(p, L, [[40, 'r']]);
+  assert.equal(p.y + p.h, 5 * T, 'sur le toit'); assert.ok(p.x > 30 * T);
+});
+test('la ruelle n\'est pas un piège : on remonte sur le second toit', () => {
+  const L = buildStreet(), p = makePlayer(48 * T, 13 * T - 28);
+  play(p, L, [[5], [1, 'l', 'jump'], [40, 'l'], [10], [1, 'r', 'jump'], [45, 'r'], [10], [1, 'r', 'jump'], [45, 'r'], [20]]);
+  assert.equal(p.y + p.h, 5 * T, 'y=' + (p.y + p.h) + ' x=' + p.x); assert.ok(p.x >= 50 * T - 10);
+});
+test('l\'entrée de l\'arène se franchit en glissant', () => {
+  const L = buildStreet(), p = makePlayer(76 * T, 13 * T - 28);
+  play(p, L, [[5], [1, 'r', 'slide'], [200, 'r']]);
+  assert.ok(p.x > 80 * T, 'x=' + p.x);
 });

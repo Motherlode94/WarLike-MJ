@@ -17,16 +17,17 @@ export function buildClub() {
   [[21, 1], [42, 2], [77, 2]].forEach(([x, n]) => rect(x, 13 - n, 1, n, TILE.SPEAKER));
   const px = (c) => c * T + 8;
   return {
-    name: 'Club Minuit', w, h, tiles, plats, doorOpen: false, switchOn: false,
+    name: 'Club Minuit', theme: 'club', w, h, tiles, plats, doorOpen: false, switchOn: false,
     spawn: { x: 3 * T, y: 13 * T - 28 },
-    checkpoints: [28 * T, 59 * T],
-    hides: [8, 34, 50, 67, 88].map(px),
+    checkpoints: [28, 59].map((c) => ({ x: c * T, y: 13 * T - 28 })),
+    hides: [8, 34, 50, 67, 88].map((c) => ({ x: px(c), y: 13 * T })),
     guards: [[12, 19, 12], [30, 40, 12], [44, 54, 12], [62, 75, 12], [79, 91, 12], [71, 79, 9]],
     cams: [[41, 8], [85, 8]].map(([x, y]) => ({ x: px(x), y: y * T + 3 })),
     tapes: [[15, 9], [40, 6], [48, 9], [52, 12], [62, 9], [73, 9], [85, 6], [90, 12]].map(([x, y]) => ({ x: px(x), y: y * T + 8, on: true })),
     gold: { x: px(60), y: 3 * T + 8, on: true },
     notes: [[18, 12], [33, 9], [64, 12], [84, 12]].map(([x, y]) => ({ x: px(x), y: y * T + 8, on: true })),
     sw: { x: px(53), y: 6 * T + 8 },
+    movers: [], boss: null,
     exit: 97 * T,
   };
 }

@@ -92,6 +92,30 @@ const FRAMES = [
   ['g_groove1', (s) => body(s, { a2: [0, 0, 1], bob: 1, l1: [-1, 0], l2: [1, 1] }, GUARD)],
   ['g_stun', (s) => downPose(s, GUARD)],
 ];
+// Le Chef : survêtement bordeaux, chaîne dorée, crâne rasé. Repère 32 px de large, pieds à y = 38.
+export const BOSS_W = 34, BOSS_H = 42;
+function bossPose(s, k, mode) {
+  const skin = '#c98a64', suit = '#8c1f3d', suit2 = '#6a1530', gold = '#ffd23f', f = mode === 'charge' ? 2 : 0, up = mode === 'windup' || mode === 'groove';
+  if (mode === 'down') { s.add(2, 28, 26, 10, suit); s.add(2, 34, 26, 2, gold, true); s.add(27, 27, 5, 10, skin); s.add(28, 31, 3, 1, '#0c0c12', true); return; }
+  s.add(8 + k, 36, 7, 2, '#f2ead8'); s.add(16 - k, 36, 7, 2, '#f2ead8');
+  s.add(9 + k, 28, 5, 8, '#3a1020'); s.add(17 - k, 28, 5, 8, '#3a1020');
+  if (up) { s.add(3, 4, 4, 12, suit2); s.add(3, 2, 4, 3, skin, true); } else { s.add(3, 14, 4, 12, suit2); s.add(3, 25, 4, 3, skin, true); }
+  s.add(6 + f, 13, 20, 16, suit); s.add(22 + f, 13, 4, 16, suit2, true); s.add(6 + f, 21, 20, 2, gold, true);
+  s.add(13 + f, 14, 7, 1, gold, true); s.add(15 + f, 15, 3, 2, gold, true);
+  s.add(11 + f * 2, 3, 10, 10, skin); s.add(11 + f * 2, 3, 10, 1, '#e0a680', true); s.add(11 + f * 2, 12, 10, 1, '#a56a48', true);
+  if (mode === 'dazed') { s.add(14, 6, 2, 2, '#ffffff', true); s.add(18, 6, 2, 2, '#ffffff', true); s.add(15, 10, 4, 2, '#6a3a2a', true); }
+  else { s.add(14 + f * 2, 6, 7, 2, '#0c0c12', true); s.add(16 + f * 2, 10, 4, 1, '#6a3a2a', true); }
+  if (up && mode === 'windup' || mode === 'groove' && k) { s.add(25, 4, 4, 12, suit); s.add(25, 2, 4, 3, skin, true); } else { s.add(25 + f, 14, 4, 12, suit); s.add(25 + f, 25, 4, 3, skin, true); }
+}
+const BOSS_FRAMES = [['walk0', 0, 'walk'], ['walk1', 1, 'walk'], ['windup', 0, 'windup'], ['charge0', 0, 'charge'], ['charge1', 2, 'charge'],
+  ['dazed', 0, 'dazed'], ['groove0', 0, 'groove'], ['groove1', 1, 'groove'], ['down', 0, 'down']];
+export function buildBossAtlas(doc) {
+  const img = doc.createElement('canvas');
+  img.width = BOSS_W * BOSS_FRAMES.length; img.height = BOSS_H;
+  const g = img.getContext('2d'), idx = {};
+  BOSS_FRAMES.forEach(([name, k, mode], i) => { const s = sheet(); bossPose(s, k, mode); s.flush(g, i * BOSS_W + 1, 3); idx[name] = i; });
+  return { img, idx };
+}
 export function buildAtlas(doc) {
   const img = doc.createElement('canvas');
   img.width = CELL_W * FRAMES.length; img.height = CELL_H;

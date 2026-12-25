@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 0.3.0
+
+- Niveau 2 « Rue des Néons » avec monte-charge et nacelle mobile.
+- Boss « Le Chef ».
+- Enchaînement des niveaux, déblocage du niveau 2 dans le menu.
+- Rideaux et repères de reprise placés à n'importe quelle hauteur.
+- 33 tests automatisés.
+
 ## 0.2.0
 
 - Accroupissement silencieux, y compris sous les passages bas.

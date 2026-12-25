@@ -196,7 +196,7 @@ function frame(t) {
     const inp = input.sample();
     if (inp.pressed.pause) { if (game.state === 'play') pause(); else if (game.state === 'pause') start(); }
     if (game.state === 'play') simulate(inp, DT);
-    else if (game.state === 'menu') game.time += DT;
+    else { if (game.state === 'menu') game.time += DT; ui.nav(inp.pressed.d, inp.pressed.jump); }
     acc -= DT; steps++;
   }
   renderer.draw(game, game.state === 'play' ? acc / DT : 1);

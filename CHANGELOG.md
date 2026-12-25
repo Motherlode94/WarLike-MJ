@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.4.1
+
+- Corrigé : les curseurs de volume ne répondaient pas aux flèches du clavier.
+- Corrigé : les menus n'étaient pas utilisables à la manette ; bas change de bouton, saut valide.
+- Ajout d'un outil d'exploration qui vérifie que tous les objectifs des niveaux sont atteignables.
+
 ## 0.4.0
 
 - Niveau 3 « Métro Ligne Nuit », lasers et drones.

@@ -23,6 +23,7 @@ Puis ouvrir http://localhost:8080. Ajouter `?fps` à l'adresse pour afficher le 
 | Assommer de dos, actionner, sinon lancer un disque (15 de groove) | X | X | ACTION |
 | Danser (40 de groove) | C | Y | DANSE |
 | Pause | Échap | Start | bouton II |
+| Menus | bas pour changer de bouton, Espace ou Entrée pour valider | bas, A | toucher |
 
 ## Contenu de la v0.4.0
 
@@ -74,7 +75,8 @@ tests         tests automatisés (node --test)
 ## Tests
 
 ```
-npm test
+npm test         # tests automatisés
+npm run reach    # exploration automatique des niveaux (environ 30 s)
 ```
 
 | Type | État |
@@ -85,6 +87,8 @@ npm test
 | Appareils physiques (téléphone Android, tablette, manette réelle) | **non faits** |
 | Manette, mode paysage tactile, mode hors ligne, installation PWA | codés, **non vérifiés** |
 | Navigateur émulé, PC, niveau 2 : chargement, décor, activation du boss dans l'arène | une exécution en v0.3.0, sans erreur de script ; la montée en monte-charge n'y a pas été confirmée (elle l'est par un test automatisé) |
+| Exploration automatique (`npm run reach`) : tous les déplacements possibles de Dex avec la vraie physique, gardes et boss ignorés | chaque bande, bande d'or, interrupteur, repère et sortie des trois niveaux est atteignable |
+| Navigateur émulé, PC, v0.4.1 : menu parcouru au clavier seul (bas puis Espace), curseur de volume réglé aux flèches | une exécution, sans erreur de script |
 | Navigateur émulé, PC, v0.4.0 : menu avec les trois niveaux, écran des tenues, changement de tenue, lancement du niveau 3 | une exécution, sans erreur de script |
 | Niveaux joués de bout en bout par une personne, combat de boss complet, musique écoutée | **non faits** |
 

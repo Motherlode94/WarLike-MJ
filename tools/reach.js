@@ -6,6 +6,7 @@ import { buildStreet } from '../src/level/street.js';
 import { buildMetro } from '../src/level/metro.js';
 import { buildManor } from '../src/level/manor.js';
 import { buildStudio } from '../src/level/studio.js';
+import { buildLab } from '../src/level/lab.js';
 import { updateMovers } from '../src/physics/physics.js';
 import { makePlayer, updatePlayer } from '../src/player/player.js';
 
@@ -14,7 +15,7 @@ const ACTIONS = [[{}, null], [{ l: 1 }, null], [{ r: 1 }, null], [{}, 'jump'], [
 const FRAMES = 8, TAU = Math.PI * 2;
 
 export function explore(build, cap = 700000) {
-  const L = build(), targets = [...L.tapes.map((t, i) => ['bande ' + (i + 1), t]), ['bande d\'or', L.gold], ...(L.sw ? [['interrupteur', L.sw]] : []),
+  const L = build(), targets = [...L.tapes.map((t, i) => ['bande ' + (i + 1), t]), ['bande d\'or', L.gold], ...(L.sw ? [['interrupteur', L.sw]] : []), ...(L.consoles || []).map((c, i) => ['console ' + (i + 1), c]),
     ['sortie', { x: L.exit + 8, y: (L.h - 1) * T - 14 }], ...L.checkpoints.map((c, i) => ['repère ' + (i + 1), { x: c.x + 5, y: c.y + 14 }])];
   const found = new Set(), seen = new Set();
   const key = (s) => [Math.floor(s.p.x / 6), Math.floor(s.p.y / 6), s.p.ground ? 1 : 0, s.p.climb ? 1 : 0, s.p.jumps, s.p.h, Math.floor(s.p.vy / 150), s.door ? 1 : 0,
@@ -22,8 +23,8 @@ export function explore(build, cap = 700000) {
   const start = { p: makePlayer(L.spawn.x, L.spawn.y), mt: L.movers.map(() => 0), door: false };
   const queue = [start]; seen.add(key(start));
   let n = 0;
-  while (queue.length && n < cap && found.size < targets.length) {
-    const s = queue.shift(); n++;
+  while (n < queue.length && n < cap && found.size < targets.length) {
+    const s = queue[n]; n++;
     for (const [held, press] of ACTIONS) {
       const p = { ...s.p, on: null };
       L.doorOpen = s.door;
@@ -45,7 +46,7 @@ export function explore(build, cap = 700000) {
   return { name: L.name, states: n, missing: targets.map(([name]) => name).filter((name) => !found.has(name)) };
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
-  for (const b of [buildClub, buildStreet, buildMetro, buildManor, buildStudio].slice(+process.argv[2] || 0)) {
+  for (const b of [buildClub, buildStreet, buildMetro, buildManor, buildStudio, buildLab].slice(+process.argv[2] || 0)) {
     const t0 = Date.now(), r = explore(b);
     console.log(`${r.name} : ${r.states} états explorés en ${Math.round((Date.now() - t0) / 1000)} s — ` + (r.missing.length ? 'INATTEIGNABLE : ' + r.missing.join(', ') : 'tout est atteignable'));
   }

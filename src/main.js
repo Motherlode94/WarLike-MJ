@@ -6,6 +6,8 @@ import { buildMetro, laserHits } from './level/metro.js';
 import { OUTFITS } from './render/sprites.js';
 import { buildManor } from './level/manor.js';
 import { buildStudio } from './level/studio.js';
+import { buildLab, zapHits } from './level/lab.js';
+import { makeSentinel, updateSentinel } from './ai/sentinel.js';
 import { makeGhost, updateGhost, banish } from './ai/ghost.js';
 import { makePlayer, updatePlayer } from './player/player.js';
 import { makeGuard, updateGuard, canSee, distract } from './ai/guard.js';
@@ -16,7 +18,7 @@ import { audio } from './audio/audio.js';
 import { load, store } from './save/save.js';
 import { createUI, fmtTime } from './ui/ui.js';
 
-const LEVELS = [buildClub, buildStreet, buildMetro, buildManor, buildStudio];
+const LEVELS = [buildClub, buildStreet, buildMetro, buildManor, buildStudio, buildLab];
 const NAMES = LEVELS.map((f) => f().name);
 const $ = (id) => document.getElementById(id);
 const storage = (() => { try { return window.localStorage; } catch (e) { return { getItem: () => null, setItem() {} }; } })();
@@ -29,7 +31,7 @@ const keyName = (c) => ({ ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', A
 const renderer = createRenderer($('cv'), document);
 if (!OUTFITS[save.outfit]) save.outfit = 'scene';
 renderer.setOutfit(save.outfit);
-const game = { state: 'menu', idx: 0, level: null, p: null, guards: [], cams: [], ghosts: [], boss: null, cam: { x: 0, px: 0 }, time: 0, score: 0, lives: 3, tapes: 0, cp: -1,
+const game = { state: 'menu', idx: 0, level: null, p: null, guards: [], cams: [], ghosts: [], boss: null, sentinel: null, cam: { x: 0, px: 0 }, time: 0, score: 0, lives: 3, tapes: 0, cp: -1,
   alarms: 0, flash: 0, lights: save.settings.lights, disc: null, ring: 0, ringX: 0, ringY: 0, exitOpen: false };
 let toastT = 0;
 const say = (t) => { $('toast').textContent = t; $('toast').hidden = false; toastT = 1.8; };
@@ -41,6 +43,7 @@ function loadLevel(i) {
   game.cams = game.level.cams.map((c, n) => ({ ...c, ph: n * 1.7, ang: Math.PI / 2, aw: 0, cool: 0, sees: false }));
   game.boss = game.level.boss ? makeBoss(game.level.boss) : null;
   game.ghosts = (game.level.ghosts || []).map(makeGhost);
+  game.sentinel = game.level.sentinel ? makeSentinel(game.level.sentinel) : null;
   game.p = makePlayer(game.level.spawn.x, game.level.spawn.y);
   game.time = 0; game.tapes = 0; game.cp = -1; game.alarms = 0; game.disc = null; game.ring = 0; game.exitOpen = false; game.cam.x = game.cam.px = 0;
 }
@@ -50,6 +53,7 @@ function respawn() {
   const L = game.level, at = game.cp < 0 ? L.spawn : L.checkpoints[game.cp], groove = Math.max(50, game.p.groove);
   game.p = makePlayer(at.x, at.y); game.p.groove = groove; game.p.inv = 1.5;
   game.guards.forEach((g) => { g.x = g.px = g.home; g.state = 'patrol'; g.aw = 0; g.timer = 0; });
+  if (game.sentinel && !game.sentinel.down) { game.sentinel.active = false; game.sentinel.aw = 0; }
   if (game.boss && game.boss.state !== 'down') { game.boss.x = game.boss.px = L.boss.x; game.boss.state = 'idle'; game.boss.active = false; }
 }
 function hurt(from) {
@@ -83,6 +87,7 @@ function simulate(inp, dt) {
   if (ev.jump) { audio.sfx(ev.jump === 2 ? 'jump2' : 'jump'); if (ev.jump === 2) renderer.burst(pc, p.y + p.h, '#9af5e8', 6); }
   if (ev.land) renderer.burst(pc, p.y + p.h - 1, '#c9c2e8', 4, true);
   if (ev.slide) audio.sfx('slide');
+  if (ev.tp) { audio.sfx('dance'); renderer.burst(p.x + 5, p.y + 14, '#b07aff', 14, true); }
   if (p.sliding && p.ground) renderer.burst(pc - p.face * 6, p.y + p.h - 2, '#ffd0e6', 1, true);
   if (ev.noGroove) { audio.sfx('no'); say('Pas assez de groove'); }
   if (ev.dance) {
@@ -103,6 +108,11 @@ function simulate(inp, dt) {
     } else if (nearBoss) say('Il faut d\'abord le sonner');
     else if (g && (g.state === 'groove' || (g.state !== 'alert' && (pc - g.x - 6) * g.dir < 0))) { g.state = 'stun'; g.timer = 10; g.aw = 0; game.score += 50; audio.sfx('ko'); renderer.burst(g.x + 6, g.y + 6, '#ffd23f', 8); say('Garde assommé +50'); }
     else if (g) say('Seulement de dos');
+    else if (L.consoles && L.consoles.some((c) => !c.on && Math.hypot(c.x - pc, c.y - p.y - p.h / 2) < 22)) {
+      const c = L.consoles.find((q) => !q.on && Math.hypot(q.x - pc, q.y - p.y - p.h / 2) < 22); c.on = true; audio.sfx('door'); renderer.burst(c.x, c.y, '#7fe0c0', 10, true);
+      const left = L.consoles.filter((q) => !q.on).length;
+      if (!left) { game.sentinel.down = true; game.score += 1000; audio.sfx('win'); game.flash = 0.4; say('Sentinelle hors service +1000'); } else say('Console activée : encore ' + left + ', elle accélère');
+    }
     else if (L.sw && !L.switchOn && Math.hypot(L.sw.x - pc, L.sw.y - p.y - p.h / 2) < 22) { L.switchOn = L.doorOpen = true; audio.sfx('door'); say('Porte de service ouverte'); }
     else if (!game.disc && !p.hidden) {
       if (p.groove >= 15) { p.groove -= 15; game.disc = { x: pc + p.face * 6, y: p.y + 4, vx: p.face * 170, vy: -150 }; audio.sfx('jump2'); }
@@ -138,6 +148,13 @@ function simulate(inp, dt) {
     game.guards.filter((g) => g.state === 'patrol' || g.state === 'suspect').sort((a, b) => Math.abs(a.x - pc) - Math.abs(b.x - pc)).slice(0, 2)
       .forEach((g) => { if (Math.abs(g.x - pc) < 320) { g.state = 'investigate'; g.tx = pc; g.timer = 0; g.aw = 0.5; } });
   };
+  for (const z of L.zaps || []) if (zapHits(z, game.time, p)) hurt({ x: p.x - p.face });
+  const sn = game.sentinel;
+  if (sn) {
+    if (!sn.active && !sn.down && p.x > L.sentinel.arena) { sn.active = true; say('La Sentinelle surveille la salle'); audio.sfx('alarm'); }
+    const sev = {}; updateSentinel(sn, L, p, L.consoles.filter((c) => c.on).length, dt, sev);
+    if (sev.zap) { game.alarms++; hurt({ x: sn.x }); }
+  }
   for (const l of L.lasers || []) {
     if (l.cool > 0) l.cool -= dt;
     else if (laserHits(l, game.time, p)) { l.cool = 3; game.flash = 0.3; callGuards('Laser franchi : les gardes arrivent'); }
@@ -161,7 +178,7 @@ function simulate(inp, dt) {
   if (near(L.gold, 14)) { L.gold.on = false; game.score += 500; save.secretFound = true; audio.sfx('win'); renderer.burst(L.gold.x, L.gold.y, '#ffd23f', 16); say('Passage secret : bande d\'or +500'); }
   p.groove = Math.min(100, p.groove + 3 * dt);
   L.checkpoints.forEach((c, i) => { if (i > game.cp && p.x > c.x && Math.abs(p.y - c.y) < 40) { game.cp = i; say('Repère atteint'); } });
-  game.exitOpen = game.tapes === L.tapes.length && (!boss || boss.state === 'down');
+  game.exitOpen = game.tapes === L.tapes.length && (!boss || boss.state === 'down') && (!sn || sn.down);
   if (game.exitOpen && p.ground && Math.abs(pc - L.exit - 8) < 9 && Math.abs(p.y + p.h - (L.h - 1) * T) < 2) finish();
   game.cam.px = game.cam.x;
   const want = Math.max(0, Math.min(L.w * T - VW, pc - VW / 2 + p.face * 30));
@@ -179,7 +196,9 @@ function hud() {
   $('hAlert').style.width = al * 100 + '%'; $('hAlert').style.background = al > 0.6 ? 'var(--alarm)' : 'var(--gold)';
   const hint = save.settings.hints && game.state === 'play' && (L.hints || []).find((h) => p.x >= h.x0 && p.x < h.x1);
   $('hint').hidden = !hint; if (hint) $('hint').textContent = hint.text;
-  $('hObj').textContent = boss && boss.active && boss.state !== 'down' ? 'Objectif : sonner Le Chef, puis le frapper (' + boss.hp + ')'
+  const sn = game.sentinel;
+  $('hObj').textContent = sn && sn.active && !sn.down ? 'Objectif : activer les consoles (' + L.consoles.filter((c) => c.on).length + '/3) sans rester dans le faisceau'
+    : boss && boss.active && boss.state !== 'down' ? 'Objectif : sonner Le Chef, puis le frapper (' + boss.hp + ')'
     : game.tapes < L.tapes.length ? 'Objectif : récupérer les bandes' : boss && boss.state !== 'down' ? 'Objectif : passer Le Chef' : 'Objectif : rejoindre la sortie';
 }
 const ui = createUI(document, {

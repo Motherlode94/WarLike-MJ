@@ -1,6 +1,7 @@
 import { T, VW, VH, TILE } from '../core/config.js';
 import { castRay, tileAt } from '../physics/physics.js';
 import { eyeOf, VISION } from '../ai/guard.js';
+import { SENTINEL } from '../ai/sentinel.js';
 import { buildAtlas, buildBossAtlas, CELL_W, CELL_H, BOSS_W, BOSS_H } from './sprites.js';
 
 const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -8,6 +9,7 @@ const THEMES = {
   club: { wall: '#2a1b3d', mortar: '#1c1130', hi: '#3a2754', top: '#6b4fa0', beams: true },
   street: { wall: '#27304f', mortar: '#182038', hi: '#36426a', top: '#8fa0d8', beams: false },
   metro: { wall: '#1f3d44', mortar: '#142a30', hi: '#2d555e', top: '#9ad8d0', beams: false },
+  lab: { wall: '#22323a', mortar: '#14212a', hi: '#31464f', top: '#7fe0c0', beams: false },
   studio: { wall: '#2b2b33', mortar: '#1a1a20', hi: '#3c3c48', top: '#a8a8c0', beams: true },
   manor: { wall: '#3a2a22', mortar: '#241812', hi: '#4f3a2e', top: '#b08a5a', beams: false },
 };
@@ -23,6 +25,13 @@ function farLayer(doc, theme) {
       const x = i * 34, h = 50 + ((i * 37) % 6) * 14; R(g, x, VH - 16 - h, 30, h, '#141a3a');
       for (let j = 0; j < 6; j++) if ((i * 5 + j * 3) % 4 === 0) R(g, x + 5 + (j % 3) * 8, VH - 10 - h + 8 + Math.floor(j / 3) * 14, 3, 4, '#ffd27a');
     }
+    return c;
+  }
+  if (theme === 'lab') {                        // panneaux techniques, cuves, voyants
+    grad.addColorStop(0, '#0b1a20'); grad.addColorStop(1, '#16303a'); g.fillStyle = grad; g.fillRect(0, 0, 400, VH);
+    for (let i = 0; i < 8; i++) { R(g, i * 50, 16, 1, 192, '#10242c'); R(g, i * 50 + 4, 30, 42, 50, '#0f2028'); R(g, i * 50 + 4, 30, 42, 1, '#1e3a44'); R(g, i * 50 + 8, 36, 3, 3, i % 3 ? '#7fe0c0' : '#ff5a4d'); R(g, i * 50 + 14, 36, 18, 1, '#1e3a44'); R(g, i * 50 + 14, 40, 12, 1, '#1e3a44'); }
+    [[60, 110], [210, 104], [330, 112]].forEach(([x, y]) => { R(g, x, y, 30, 80, '#0c1c22'); R(g, x + 3, y + 6, 24, 66, '#12333a'); g.globalAlpha = 0.35; R(g, x + 3, y + 30, 24, 42, '#7fe0c0'); g.globalAlpha = 1; R(g, x - 2, y, 34, 4, '#1e3a44'); R(g, x - 2, y + 76, 34, 6, '#1e3a44'); });
+    R(g, 0, 150, 400, 2, '#1e3a44'); R(g, 0, 156, 400, 1, '#14262e');
     return c;
   }
   if (theme === 'studio') {                     // toile de fond peinte, châssis de décor, grill technique
@@ -67,6 +76,13 @@ function midLayer(doc, theme) {
     g.globalAlpha = 0.85; R(g, 100, 132, 2, 30, '#ff4fa3'); R(g, 106, 132, 2, 20, '#2fd6c3'); R(g, 300, 124, 40, 2, '#ffd23f'); R(g, 300, 130, 26, 2, '#ff4fa3'); g.globalAlpha = 1;
     return c;
   }
+  if (theme === 'lab') {                        // paillasses et bras articulés en silhouette
+    const D2 = '#08141a';
+    R(g, 20, 180, 70, 6, D2); R(g, 24, 186, 4, 22, D2); R(g, 82, 186, 4, 22, D2); R(g, 40, 168, 8, 12, D2); R(g, 56, 172, 5, 8, D2); R(g, 68, 164, 6, 16, D2);
+    R(g, 190, 120, 4, 88, D2); R(g, 190, 120, 40, 4, D2); R(g, 226, 120, 4, 26, D2); R(g, 220, 146, 16, 4, D2);
+    R(g, 300, 184, 60, 6, D2); R(g, 304, 190, 4, 18, D2); R(g, 352, 190, 4, 18, D2); R(g, 320, 170, 20, 14, D2); R(g, 323, 173, 14, 8, '#12333a');
+    return c;
+  }
   if (theme === 'studio') {                     // pieds de projecteurs, caméra sur trépied, fauteuil pliant
     const D2 = '#0d0d12';
     [[50, 120], [250, 110]].forEach(([x, y]) => { R(g, x, y, 2, 88, D2); R(g, x - 8, y - 12, 18, 12, D2); R(g, x - 6, y - 10, 14, 8, '#ffe9a8'); g.fillStyle = D2; g.beginPath(); g.moveTo(x - 10, 208); g.lineTo(x + 1, 190); g.lineTo(x + 12, 208); g.fill(); });
@@ -102,6 +118,8 @@ function tileLayer(doc, level) {
     if (t === TILE.WALL || t === TILE.VENT) {
       if (ty === level.h - 1 && street) {       // chaussée
         R(g, x, y, T, T, '#2a2a38'); R(g, x, y, T, 2, '#6a6f90'); R(g, x, y + 2, T, 1, '#1a1a26'); if (tx % 2) R(g, x + 3, y + 8, 10, 2, '#ffd23f');
+      } else if (ty === level.h - 1 && level.theme === 'lab') {     // dalles techniques
+        R(g, x, y, T, T, '#2c3e46'); R(g, x, y, T, 2, '#7fe0c0'); R(g, x, y + 2, T, 1, '#14212a'); R(g, x + 15, y + 3, 1, 13, '#1c2c33'); R(g, x + 2, y + 6, 2, 2, '#3d555f');
       } else if (ty === level.h - 1 && level.theme === 'studio') {  // sol de plateau, marques au ruban
         R(g, x, y, T, T, '#3a3a44'); R(g, x, y, T, 2, '#a8a8c0'); R(g, x, y + 2, T, 1, '#1a1a20'); if (tx % 5 === 2) { R(g, x + 3, y + 7, 9, 2, '#ffd23f'); R(g, x + 7, y + 4, 2, 8, '#ffd23f'); }
       } else if (ty === level.h - 1 && level.theme === 'manor') {   // parquet
@@ -196,6 +214,21 @@ export function createRenderer(cv, doc) {
         R(g, mx - 1, my - 1, m.w + 2, 8, '#150c22'); R(g, mx, my, m.w, 6, '#8a8fb0'); R(g, mx, my, m.w, 1, '#ffffff');
         for (let i = 0; i < m.w; i += 8) R(g, mx + i, my + 3, 4, 3, '#ffd23f');
       }
+      for (const z of level.zaps || []) {        // dalles électrifiées
+        const on = ((time + z.ph) % 3) < 1.5, soon = ((time + z.ph) % 3) > 2.5;
+        R(g, z.x0, z.y, z.x1 - z.x0, 4, '#150c22'); R(g, z.x0 + 1, z.y + 1, z.x1 - z.x0 - 2, 2, on ? '#fff6a0' : soon ? '#8a7a20' : '#3d555f');
+        if (on) for (let x = z.x0 + 3; x < z.x1 - 2; x += 7) { const hh = 3 + ((Math.floor(time * 18) + x) % 5) * 2; R(g, x, z.y - hh, 1, hh, '#fff6a0'); R(g, x + 1, z.y - hh + 2, 1, 2, '#ffffff'); }
+      }
+      for (const o of level.portals || []) for (const q of [o.a, o.b]) {     // portails
+        const k = Math.floor(time * 8) % 3;
+        R(g, q.x - 8, q.y - 2, 16, 2, '#150c22'); R(g, q.x - 7, q.y - 2, 14, 1, '#b07aff');
+        g.globalAlpha = 0.25; R(g, q.x - 6, q.y - 30, 12, 28, '#b07aff'); g.globalAlpha = 0.8;
+        for (let i = 0; i < 4; i++) R(g, q.x - 5 + ((i * 3 + k * 2) % 10), q.y - 6 - ((i * 7 + Math.floor(time * 20)) % 24), 1, 3, '#e6d0ff');
+        g.globalAlpha = 1;
+      }
+      for (const c of level.consoles || []) {    // consoles
+        R(g, c.x - 6, c.y - 6, 12, 14, '#150c22'); R(g, c.x - 5, c.y - 5, 10, 8, c.on ? '#12333a' : '#3a2040'); R(g, c.x - 3, c.y - 3, 6, 3, c.on ? '#7fe0c0' : '#ff5a4d'); R(g, c.x - 5, c.y + 4, 10, 3, '#55597a');
+      }
       for (const b of level.belts || []) {       // tapis roulants : chevrons qui défilent dans le sens de la poussée
         R(g, b.x0, b.y, b.x1 - b.x0, 5, '#150c22'); R(g, b.x0, b.y + 1, b.x1 - b.x0, 3, '#55597a');
         const off = Math.floor(time * b.speed / 2) % 8;
@@ -226,6 +259,17 @@ export function createRenderer(cv, doc) {
         sprite(f, x, q.y, q.w, q.h, q.dir < 0);
         const mark = q.state === 'alert' ? '!' : q.state === 'suspect' || q.state === 'investigate' ? '?' : q.state === 'groove' ? '♪' : q.state === 'stun' ? 'z' : '';
         if (mark) { g.fillStyle = q.state === 'alert' ? '#ff5a4d' : q.state === 'groove' ? '#2fd6c3' : '#ffd23f'; g.fillText(mark, x + 6, q.y - 4 + (q.state === 'stun' ? 16 : 0)); }
+      }
+      const sn = game.sentinel;
+      if (sn) {                                  // la Sentinelle
+        const sx = Math.round(sn.px + (sn.x - sn.px) * alpha);
+        if (sn.down) { R(g, sx - 9, floor - 8, 18, 8, '#150c22'); R(g, sx - 8, floor - 7, 16, 6, '#55597a'); R(g, sx - 2, floor - 5, 4, 3, '#3a2040'); }
+        else {
+          if (sn.active) cone(level, sn.x, sn.y, sn.ang, SENTINEL.half, SENTINEL.range, sn.sees);
+          R(g, sx - 1, 16, 2, sn.y - 22, '#55597a'); R(g, sx - 11, sn.y - 8, 22, 14, '#150c22'); R(g, sx - 10, sn.y - 7, 20, 12, '#c9c2e8'); R(g, sx - 10, sn.y - 7, 20, 2, '#ffffff');
+          R(g, sx - 4 + Math.round(Math.cos(sn.ang) * 4), sn.y - 3, 8, 6, '#150c22'); R(g, sx - 2 + Math.round(Math.cos(sn.ang) * 4), sn.y - 1, 4, 3, sn.sees ? '#ff5a4d' : sn.active ? '#ffd23f' : '#3d555f');
+          if (sn.active) { R(g, sx - 10, sn.y - 13, 20, 3, '#150c22'); R(g, sx - 10, sn.y - 13, Math.round(20 * sn.aw), 3, '#ff5a4d'); }
+        }
       }
       if (boss) {                                // Le Chef
         const x = boss.px + (boss.x - boss.px) * alpha, s = boss.state;

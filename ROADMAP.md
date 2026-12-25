@@ -26,15 +26,19 @@ Fait : conseils en jeu, difficulté, touches configurables, médailles et record
 
 Fait : Studio 9, tapis roulants, second thème musical.
 
+## v0.8.0 — niveau 6 et second boss (cette version)
+
+Fait : Labo Zéro, portails, dalles électrifiées, la Sentinelle.
+
 Voir README.md. Restent à valider sur appareils réels : tactile, manette, PWA hors ligne, performances sur téléphone modeste.
 
 ## Prévu, pas commencé
 
 - v0.3.0 — danse et capacités : enchaînements au rythme de la musique, nouvelles capacités à coût de groove.
-- Niveaux suivants : laboratoire, toits, concert final.
+- Niveaux suivants : toits, concert final.
 - v0.5.0 — nouveaux ennemis, boss supplémentaires.
 - Tenues supplémentaires.
-- v0.7.0 — campagne complète en huit niveaux, concert final (cinq niveaux existent).
+- v0.7.0 — campagne complète en huit niveaux, concert final (six niveaux existent).
 - v0.8.0 — défis, records détaillés, replays.
 - v0.9.0 — éditeur de niveaux.
 - v0.10.0 — événements saisonniers.

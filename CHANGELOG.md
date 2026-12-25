@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.8.0
+
+- Niveau 6 « Labo Zéro », portails et dalles électrifiées.
+- Second boss : la Sentinelle.
+- 47 tests automatisés.
+
 ## 0.7.0
 
 - Niveau 5 « Studio 9 », tapis roulants.

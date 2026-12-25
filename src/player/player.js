@@ -5,7 +5,7 @@ export const NOISE = { run: 46, land: 90 };   // rayon du bruit, en pixels
 
 export function makePlayer(x, y) {
   return { x, y, px: x, py: y, w: 10, h: 28, vx: 0, vy: 0, ground: false, face: 1, jumps: 0, coy: 0, buf: 0,
-    sliding: false, slideT: 0, crouch: false, climb: false, hidden: false, dance: 0, inv: 0, hp: 3, groove: 50, run: 0, noise: 0 };
+    sliding: false, slideT: 0, crouch: false, climb: false, hidden: false, dance: 0, inv: 0, hp: 3, groove: 50, run: 0, noise: 0, tp: 0 };
 }
 const canStand = (p, level) => !boxHits(level, p.x, p.y - 14, p.w, 28);
 // inp = { held, pressed } ; ev reçoit jump, land, slide, dance, noGroove, act.
@@ -74,4 +74,9 @@ export function updatePlayer(p, inp, level, dt, ev) {
     if (!p.noise && !p.crouch && Math.abs(p.vx) >= PH.run) p.noise = NOISE.run;   // courir ou glisser s'entend, marcher accroupi non
   } else { p.coy -= dt; if (p.jumps === 0 && p.coy <= 0) p.jumps = 1; }
   if (p.ground && p.vx) p.run += dt * (p.crouch ? 6 : 12);
+  // Portails jumelés : poser le pied sur l'un transporte sur l'autre, avec un court délai avant de pouvoir repartir.
+  if (p.tp > 0) p.tp -= dt;
+  else if (p.ground) for (const o of level.portals || []) for (const [a, b] of [[o.a, o.b], [o.b, o.a]]) {
+    if (Math.abs(p.x + p.w / 2 - a.x) < 6 && Math.abs(p.y + p.h - a.y) < 3) { p.x = p.px = b.x - p.w / 2; p.y = p.py = b.y - p.h; p.tp = 1.2; p.on = null; ev.tp = true; return; }
+  }
 }

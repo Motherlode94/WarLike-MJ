@@ -8,7 +8,9 @@ import { buildMetro, laserOn, laserHits } from '../src/level/metro.js';
 import { buildManor } from '../src/level/manor.js';
 import { makeGhost, updateGhost, banish } from '../src/ai/ghost.js';
 import { buildStudio } from '../src/level/studio.js';
-const ALL = [buildClub, buildStreet, buildMetro, buildManor, buildStudio];
+import { buildLab, zapOn, zapHits } from '../src/level/lab.js';
+import { makeSentinel, updateSentinel } from '../src/ai/sentinel.js';
+const ALL = [buildClub, buildStreet, buildMetro, buildManor, buildStudio, buildLab];
 import { boxHits, solidAt } from '../src/physics/physics.js';
 import { makePlayer, updatePlayer } from '../src/player/player.js';
 
@@ -155,4 +157,34 @@ test('studio : un tapis roulant pousse Dex immobile, sans bruit, et freine celui
   assert.ok(gain > 10 && gain < 40, 'avance ralentie : ' + gain);
   const q = makePlayer(2 * T, 13 * T - 28); play(q, L, [[5]]); const y0 = q.x; play(q, L, [[30]]); assert.equal(q.x, y0, 'hors du tapis, rien ne bouge');
   assert.ok(b.x1 > b.x0);
+});
+
+test('labo : un portail transporte vers son jumeau, puis laisse le temps de repartir', () => {
+  const L = buildLab(), o = L.portals[0], p = makePlayer(o.a.x - 30, 13 * T - 28);
+  const ev = {}; for (let i = 0; i < 60 && !ev.tp; i++) updatePlayer(p, { held: { r: 1 }, pressed: {} }, L, DT, ev);
+  assert.equal(ev.tp, true); assert.ok(Math.abs(p.x + 5 - o.b.x) < 1, 'arrivé sur le jumeau'); assert.ok(p.x > 32 * T, 'de l\'autre côté du mur');
+  const ev2 = {}; for (let i = 0; i < 30; i++) updatePlayer(p, { held: {}, pressed: {} }, L, DT, ev2);
+  assert.equal(ev2.tp, undefined, 'pas de retour immédiat');
+  for (let i = 0; i < 60; i++) updatePlayer(p, { held: {}, pressed: {} }, L, DT, ev2);
+  assert.equal(ev2.tp, true, 'resté dessus, il renvoie'); assert.ok(p.x < 31 * T);
+});
+test('labo : une dalle ne blesse que sous tension et les pieds dessus', () => {
+  const L = buildLab(), z = L.zaps[0], p = makePlayer(z.x0 + 20, 13 * T - 28); p.ground = true;
+  assert.equal(zapOn(z, 0), true); assert.equal(zapOn(z, 2), false);
+  assert.equal(zapHits(z, 0, p), true); assert.equal(zapHits(z, 2, p), false);
+  assert.equal(zapHits(z, 0, { ...p, ground: false, y: p.y - 30 }), false, 'en l\'air');
+  assert.equal(zapHits(z, 0, { ...p, x: z.x1 + 20 }), false);
+});
+test('labo : la Sentinelle voit Dex à découvert, pas à l\'ombre accroupi, et s\'arrête une fois hors service', () => {
+  const L = buildLab(), s = makeSentinel(L.sentinel); s.active = true;
+  const open = makePlayer(L.sentinel.ax - 5, 13 * T - 28); let ev = {}, n = 0;
+  while (!ev.zap && n < 600) { s.t = 0; updateSentinel(s, L, open, 0, DT, ev); n++; }
+  assert.equal(ev.zap, true, 'foudroyé après ' + n + ' pas'); assert.ok(n > 20, 'pas instantané');
+  const hid = makePlayer(80 * T, 13 * T - 14); hid.h = 14; hid.hidden = true; ev = {};
+  for (let i = 0; i < 900; i++) updateSentinel(s, L, hid, 0, DT, ev);
+  assert.equal(ev.zap, undefined);
+  const a = makeSentinel(L.sentinel), b = makeSentinel(L.sentinel); a.active = b.active = true;
+  for (let i = 0; i < 60; i++) { updateSentinel(a, L, hid, 0, DT, {}); updateSentinel(b, L, hid, 2, DT, {}); }
+  assert.ok(b.t > a.t, 'les consoles l\'accélèrent');
+  s.down = true; ev = {}; for (let i = 0; i < 300; i++) updateSentinel(s, L, open, 3, DT, ev); assert.equal(ev.zap, undefined);
 });

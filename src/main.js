@@ -223,5 +223,5 @@ function boot(d) {
 if (hot && hot.snapshot) hot.snapshot(() => ({ playing: game.state === 'play' || game.state === 'pause', idx: game.idx, score: game.score, lives: game.lives, cp: game.cp, time: game.time,
   tapes: game.level.tapes.map((t) => t.on), door: game.level.doorOpen, gold: game.level.gold.on, bossHp: game.boss ? game.boss.hp : null }));
 if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
-if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('./sw.js').catch(() => {}); } catch (e) {} }
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('./sw.js').catch(() => {}); } catch (e) {} }
 window.__game = game;   // utilisé par les tests navigateur

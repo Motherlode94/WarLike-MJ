@@ -1,6 +1,6 @@
 // Cache hors ligne. Changer CACHE à chaque version pour forcer la mise à jour.
-const CACHE = 'warlike-groove-v0.4.1';
-const ASSETS = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg', 'src/main.js', 'src/core/config.js', 'src/input/input.js',
+const CACHE = 'warlike-groove-v0.4.2';
+const ASSETS = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'src/main.js', 'src/core/config.js', 'src/input/input.js',
   'src/physics/physics.js', 'src/ai/guard.js', 'src/ai/boss.js', 'src/level/club.js', 'src/level/street.js', 'src/level/metro.js', 'src/player/player.js', 'src/render/sprites.js', 'src/render/renderer.js',
   'src/audio/audio.js', 'src/save/save.js', 'src/ui/ui.js'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())));

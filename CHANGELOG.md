@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.4.2
+
+- Icônes PNG 192 et 512 pour l'installation sur Android.
+- Le service worker s'active aussi sur localhost, ce qui a permis de vérifier le mode hors ligne.
+- Vérifications émulées : hors ligne, manette simulée, paysage tactile, processeur ralenti, reprise de partie.
+
 ## 0.4.1
 
 - Corrigé : les curseurs de volume ne répondaient pas aux flèches du clavier.

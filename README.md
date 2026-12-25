@@ -85,7 +85,11 @@ npm run reach    # exploration automatique des niveaux (environ 30 s)
 | Navigateur émulé, PC (Chromium sans écran, 900 × 560) : chargement, lancement d'une partie, déplacement, 60 images par seconde | une exécution en v0.1.0, sans erreur de script |
 | Navigateur émulé, téléphone en portrait (412 × 800, tactile simulé) : joystick maintenu et bouton ACTION appuyés en même temps, accroupissement | une exécution en v0.2.0, sans erreur de script |
 | Appareils physiques (téléphone Android, tablette, manette réelle) | **non faits** |
-| Manette, mode paysage tactile, mode hors ligne, installation PWA | codés, **non vérifiés** |
+| Navigateur émulé, v0.4.2 : mode hors ligne (rechargement réseau coupé, 22 fichiers en cache) | une exécution, le menu et le jeu se chargent |
+| Navigateur émulé, v0.4.2 : manette simulée (démarrage au bouton A, manche, saut, glissade, danse, pause) | une exécution, toutes les commandes répondent ; le lancer de disque n'a pas été confirmé dans cet essai |
+| Navigateur émulé, v0.4.2 : téléphone en paysage (800 × 360), processeur ralenti 4 fois | 60 images par seconde ; les boutons de droite recouvrent le bord de l'image sur 21 pixels |
+| Navigateur émulé, v0.4.2 : reprise d'une partie en cours après rechargement de la page hébergée | une exécution, niveau, score, vies, bandes et boss retrouvés |
+| Manette réelle, installation PWA sur un vrai téléphone | **non vérifiées** |
 | Navigateur émulé, PC, niveau 2 : chargement, décor, activation du boss dans l'arène | une exécution en v0.3.0, sans erreur de script ; la montée en monte-charge n'y a pas été confirmée (elle l'est par un test automatisé) |
 | Exploration automatique (`npm run reach`) : tous les déplacements possibles de Dex avec la vraie physique, gardes et boss ignorés | chaque bande, bande d'or, interrupteur, repère et sortie des trois niveaux est atteignable |
 | Navigateur émulé, PC, v0.4.1 : menu parcouru au clavier seul (bas puis Espace), curseur de volume réglé aux flèches | une exécution, sans erreur de script |

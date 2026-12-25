@@ -10,7 +10,7 @@ export function createUI(doc, handlers) {
     menu: (s) => `<h2>WarLike Groove</h2><p class="tag">Infiltration en rythme · 3 niveaux</p>
       <p>Dex doit récupérer les bandes volées, du Club Minuit au métro de nuit, sans se faire prendre. Courir s'entend : accroupis-toi près des gardes.</p>
       <div class="col">${btn('play', 'Nouvelle partie', 1)}${handlers.levels().slice(1, (s.unlocked || 0) + 1).map((n, i) => btn('level:' + (i + 1), 'Niveau ' + (i + 2) + ' : ' + n)).join('')}${btn('outfits', 'Tenues')}${btn('records', 'Records')}${btn('settings', 'Paramètres')}${btn('help', 'Commandes')}</div>
-      <p class="tag">v0.4.1${s.best ? ' · record ' + s.best : ''}</p>`,
+      <p class="tag">v0.4.2${s.best ? ' · record ' + s.best : ''}</p>`,
     records: (s) => `<h2>Records</h2><p>Meilleur score : <b>${s.best || '—'}</b><br>Meilleur temps : <b>${s.bestTime ? fmtTime(s.bestTime) : '—'}</b><br>
       Jeu terminé : <b>${s.cleared ? 'oui' : 'pas encore'}</b><br>Niveaux débloqués : <b>${(s.unlocked || 0) + 1} sur ${handlers.levels().length}</b><br>Passage secret : <b>${s.secretFound ? 'trouvé' : 'pas encore'}</b></p><div class="col">${btn('back', 'Retour', 1)}</div>`,
     settings: (s) => `<h2>Paramètres</h2>

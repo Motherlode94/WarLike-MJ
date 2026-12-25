@@ -1,0 +1,29 @@
+# Journal des modifications
+
+## 0.4.0
+
+- Niveau 3 « Métro Ligne Nuit », lasers et drones.
+- Trois tenues pour Dex.
+- Sélection des niveaux débloqués, variante musicale par niveau.
+- 36 tests automatisés.
+
+## 0.3.0
+
+- Niveau 2 « Rue des Néons » avec monte-charge et nacelle mobile.
+- Boss « Le Chef ».
+- Enchaînement des niveaux, déblocage du niveau 2 dans le menu.
+- Rideaux et repères de reprise placés à n'importe quelle hauteur.
+- 33 tests automatisés.
+
+## 0.2.0
+
+- Accroupissement silencieux, y compris sous les passages bas.
+- Les gardes entendent la course, la glissade et les réceptions de saut.
+- Disque à lancer pour attirer les gardes (15 de groove).
+- Bouton tactile K.O. renommé ACTION.
+- 26 tests automatisés.
+
+## 0.1.0
+
+- Première version jouable : menu, niveau « Club Minuit », héros original Dex, gardes, caméras, danse, score, sauvegarde, PWA.
+- 21 tests automatisés.

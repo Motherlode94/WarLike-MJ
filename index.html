@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>WarLike Groove</title>
+<meta name="claude:search" content="Jeu d'arcade de plateforme et d'infiltration en pixel art 16 bits, jouable au clavier, à la manette ou au tactile. On incarne Dex, un danseur au casque audio, dans un club de nuit néon : double saut, glissade, rideaux pour se cacher, gardes et caméras à cône de vision, danse qui charme les gardes, bandes à récupérer et passage secret. Stealth platformer rétro années 90.">
+<meta name="theme-color" content="#160c28">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hud">
+  <h1>WARLIKE GROOVE</h1>
+  <span class="stat hp" id="hHp" aria-label="Santé">♥♥♥</span>
+  <span class="stat">VIES <b id="hLives">3</b></span>
+  <span class="stat">SCORE <b id="hScore">0</b></span>
+  <span class="stat">BANDES <b id="hTapes">0/8</b></span>
+  <span class="stat">TEMPS <b id="hTime">0:00</b></span>
+  <span class="stat bar">GROOVE <span class="meter"><i id="hGroove" class="groove"></i></span></span>
+  <span class="stat bar">ALERTE <span class="meter"><i id="hAlert"></i></span></span>
+  <button id="btnPause" type="button" aria-label="Pause">II</button>
+</header>
+<main class="stage">
+  <canvas id="cv" width="400" height="224" aria-label="Zone de jeu"></canvas>
+  <p id="hObj" class="obj">Objectif : récupérer les bandes</p>
+  <p id="toast" class="toast" hidden></p>
+  <p id="fps" class="fps" hidden></p>
+  <div class="overlay" id="overlay"><div class="panel" id="panel"></div></div>
+</main>
+<nav class="pad" aria-label="Commandes tactiles">
+  <div class="stick" id="stick"><div class="knob" id="knob"></div></div>
+  <div class="btns">
+    <button type="button" data-b="dance">DANSE</button>
+    <button type="button" data-b="act">ACTION</button>
+    <button type="button" data-b="slide">GLISSE</button>
+    <button type="button" data-b="jump" class="big">SAUT</button>
+  </div>
+</nav>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

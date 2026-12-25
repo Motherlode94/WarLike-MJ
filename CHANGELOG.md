@@ -1,5 +1,23 @@
 # Journal des modifications
 
+## 0.5.0
+
+- Niveau 4 « Manoir des Échos ».
+- Échelles, zones d'ombre, spectres.
+- 39 tests automatisés ; l'outil d'exploration couvre les quatre niveaux et les échelles.
+
+## 0.4.2
+
+- Icônes PNG 192 et 512 pour l'installation sur Android.
+- Le service worker s'active aussi sur localhost, ce qui a permis de vérifier le mode hors ligne.
+- Vérifications émulées : hors ligne, manette simulée, paysage tactile, processeur ralenti, reprise de partie.
+
+## 0.4.1
+
+- Corrigé : les curseurs de volume ne répondaient pas aux flèches du clavier.
+- Corrigé : les menus n'étaient pas utilisables à la manette ; bas change de bouton, saut valide.
+- Ajout d'un outil d'exploration qui vérifie que tous les objectifs des niveaux sont atteignables.
+
 ## 0.4.0
 
 - Niveau 3 « Métro Ligne Nuit », lasers et drones.

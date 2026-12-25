@@ -4,6 +4,8 @@ import { buildClub } from './level/club.js';
 import { buildStreet } from './level/street.js';
 import { buildMetro, laserHits } from './level/metro.js';
 import { OUTFITS } from './render/sprites.js';
+import { buildManor } from './level/manor.js';
+import { makeGhost, updateGhost, banish } from './ai/ghost.js';
 import { makePlayer, updatePlayer } from './player/player.js';
 import { makeGuard, updateGuard, canSee, distract } from './ai/guard.js';
 import { makeBoss, updateBoss, hitBoss, vulnerable } from './ai/boss.js';
@@ -13,7 +15,7 @@ import { audio } from './audio/audio.js';
 import { load, store } from './save/save.js';
 import { createUI, fmtTime } from './ui/ui.js';
 
-const LEVELS = [buildClub, buildStreet, buildMetro];
+const LEVELS = [buildClub, buildStreet, buildMetro, buildManor];
 const NAMES = LEVELS.map((f) => f().name);
 const $ = (id) => document.getElementById(id);
 const storage = (() => { try { return window.localStorage; } catch (e) { return { getItem: () => null, setItem() {} }; } })();
@@ -22,7 +24,7 @@ const input = createInput(document, window);
 const renderer = createRenderer($('cv'), document);
 if (!OUTFITS[save.outfit]) save.outfit = 'scene';
 renderer.setOutfit(save.outfit);
-const game = { state: 'menu', idx: 0, level: null, p: null, guards: [], cams: [], boss: null, cam: { x: 0, px: 0 }, time: 0, score: 0, lives: 3, tapes: 0, cp: -1,
+const game = { state: 'menu', idx: 0, level: null, p: null, guards: [], cams: [], ghosts: [], boss: null, cam: { x: 0, px: 0 }, time: 0, score: 0, lives: 3, tapes: 0, cp: -1,
   alarms: 0, flash: 0, lights: save.settings.lights, disc: null, ring: 0, ringX: 0, ringY: 0, exitOpen: false };
 let toastT = 0;
 const say = (t) => { $('toast').textContent = t; $('toast').hidden = false; toastT = 1.8; };
@@ -33,6 +35,7 @@ function loadLevel(i) {
   game.guards = game.level.guards.map(makeGuard);
   game.cams = game.level.cams.map((c, n) => ({ ...c, ph: n * 1.7, ang: Math.PI / 2, aw: 0, cool: 0, sees: false }));
   game.boss = game.level.boss ? makeBoss(game.level.boss) : null;
+  game.ghosts = (game.level.ghosts || []).map(makeGhost);
   game.p = makePlayer(game.level.spawn.x, game.level.spawn.y);
   game.time = 0; game.tapes = 0; game.cp = -1; game.alarms = 0; game.disc = null; game.ring = 0; game.exitOpen = false; game.cam.x = game.cam.px = 0;
 }
@@ -79,8 +82,9 @@ function simulate(inp, dt) {
     let n = 0;
     for (const g of game.guards) if (g.state !== 'stun' && Math.abs(g.x + 6 - pc) < 120 && Math.abs(g.y - p.y) < 50) { g.state = 'groove'; g.timer = 5; g.aw = 0; n++; }
     game.score += n * 20;
+    const sp = banish(game.ghosts, pc, p.y + p.h / 2, 120);
     if (boss && boss.active && (boss.state === 'idle' || boss.state === 'windup') && Math.abs(boss.x + 10 - pc) < 120) { boss.state = 'groove'; boss.timer = 1.8; say('Le Chef danse : frappe !'); }
-    else say(n ? n + ' garde' + (n > 1 ? 's' : '') + ' dans le rythme' : 'Personne à portée');
+    else say(sp ? 'Spectre éloigné' : n ? n + ' garde' + (n > 1 ? 's' : '') + ' dans le rythme' : 'Personne à portée');
   }
   if (ev.act) {
     const g = game.guards.find((q) => q.state !== 'stun' && Math.abs(q.x + 6 - pc) < 22 && Math.abs(q.y + q.h - p.y - p.h) < 6);
@@ -112,6 +116,8 @@ function simulate(inp, dt) {
   for (const g of game.guards) updateGuard(g, L, p, dt, gev);
   if (gev.alarm) { game.alarms++; audio.sfx('alarm'); say('Repéré !'); }
   if (gev.hit) hurt(gev.hit);
+  const hev = {}; for (const q of game.ghosts) updateGhost(q, p, dt, hev);
+  if (hev.hit) hurt(hev.hit);
   if (boss) {
     if (!boss.active && boss.state !== 'down' && p.x > L.boss.arena) { boss.active = true; say('Le Chef garde la sortie'); audio.sfx('alarm'); }
     const bev = {}; updateBoss(boss, L, p, dt, bev);
@@ -196,7 +202,7 @@ function frame(t) {
     const inp = input.sample();
     if (inp.pressed.pause) { if (game.state === 'play') pause(); else if (game.state === 'pause') start(); }
     if (game.state === 'play') simulate(inp, DT);
-    else if (game.state === 'menu') game.time += DT;
+    else { if (game.state === 'menu') game.time += DT; ui.nav(inp.pressed.d, inp.pressed.jump); }
     acc -= DT; steps++;
   }
   renderer.draw(game, game.state === 'play' ? acc / DT : 1);
@@ -223,5 +229,5 @@ function boot(d) {
 if (hot && hot.snapshot) hot.snapshot(() => ({ playing: game.state === 'play' || game.state === 'pause', idx: game.idx, score: game.score, lives: game.lives, cp: game.cp, time: game.time,
   tapes: game.level.tapes.map((t) => t.on), door: game.level.doorOpen, gold: game.level.gold.on, bossHp: game.boss ? game.boss.hp : null }));
 if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
-if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('./sw.js').catch(() => {}); } catch (e) {} }
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('./sw.js').catch(() => {}); } catch (e) {} }
 window.__game = game;   // utilisé par les tests navigateur

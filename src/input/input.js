@@ -5,7 +5,9 @@ const KEY = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowDown: 
 
 export function createInput(doc, win) {
   const kb = {}, touch = {}, pad = {}, held = {}, pressed = {}, prev = {};
-  win.addEventListener('keydown', (e) => { const n = KEY[e.code]; if (n) { kb[n] = 1; e.preventDefault(); } });
+  // Dans un champ de réglage (curseur, case), les touches gardent leur rôle habituel.
+  const inField = (e) => e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT');
+  win.addEventListener('keydown', (e) => { const n = KEY[e.code]; if (n && !inField(e)) { kb[n] = 1; e.preventDefault(); } });
   win.addEventListener('keyup', (e) => { const n = KEY[e.code]; if (n) kb[n] = 0; });
   win.addEventListener('blur', () => { for (const n of NAMES) kb[n] = touch[n] = 0; });
 

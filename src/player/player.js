@@ -5,7 +5,7 @@ export const NOISE = { run: 46, land: 90 };   // rayon du bruit, en pixels
 
 export function makePlayer(x, y) {
   return { x, y, px: x, py: y, w: 10, h: 28, vx: 0, vy: 0, ground: false, face: 1, jumps: 0, coy: 0, buf: 0,
-    sliding: false, slideT: 0, crouch: false, hidden: false, dance: 0, inv: 0, hp: 3, groove: 50, run: 0, noise: 0 };
+    sliding: false, slideT: 0, crouch: false, climb: false, hidden: false, dance: 0, inv: 0, hp: 3, groove: 50, run: 0, noise: 0 };
 }
 const canStand = (p, level) => !boxHits(level, p.x, p.y - 14, p.w, 28);
 // inp = { held, pressed } ; ev reçoit jump, land, slide, dance, noGroove, act.
@@ -15,6 +15,18 @@ export function updatePlayer(p, inp, level, dt, ev) {
   carry(level, p);
   if (p.inv > 0) p.inv -= dt;
   const mv = (held.r ? 1 : 0) - (held.l ? 1 : 0);
+  const pc0 = p.x + p.w / 2;
+  const lad = (level.ladders || []).find((l) => Math.abs(pc0 - l.x) < 8 && p.y + p.h > l.y0 - 4 && p.y < l.y1);
+  if (p.climb && (!lad || mv)) { p.climb = false; p.coy = 0.09; }          // on lâche l'échelle en partant de côté
+  else if (!p.climb && lad && !p.sliding && !p.crouch && p.dance <= 0 && ((held.jump && p.y + p.h > lad.y0 + 1) || (held.d && !p.ground))) { p.climb = true; p.hidden = false; }
+  if (p.climb) {                                // haut (saut maintenu) pour monter, bas pour descendre
+    p.x = lad.x - p.w / 2; p.vx = 0; p.vy = held.jump ? -70 : held.d ? 70 : 0; p.buf = 0; p.jumps = 0;
+    moveBody(level, p, dt); p.on = null;
+    if (p.y + p.h < lad.y0 - 3) p.y = lad.y0 - 3 - p.h;
+    if (p.ground) p.climb = false;
+    if (p.vy) p.run += dt * 8;
+    return;
+  }
   if (p.dance > 0) { p.dance -= dt; p.vx = 0; }
   else {
     if (p.sliding) {
@@ -28,8 +40,10 @@ export function updatePlayer(p, inp, level, dt, ev) {
       const wantLow = !!held.d && p.ground && !curtain;
       if (p.crouch && !wantLow && canStand(p, level)) { p.crouch = false; p.y -= 14; p.h = 28; }
       else if (!p.crouch && wantLow) { p.crouch = true; p.h = 14; p.y += 14; }
-      p.hidden = !!held.d && p.ground && curtain && !p.crouch;
-      if (p.hidden) p.vx = 0;
+      const hideCurtain = !!held.d && p.ground && curtain && !p.crouch;
+      const shade = p.crouch && (level.shadows || []).some((s) => p.x + p.w / 2 > s.x0 && p.x + p.w / 2 < s.x1 && Math.abs(p.y + p.h - s.y) < 2);
+      p.hidden = hideCurtain || shade;          // derrière un rideau on ne bouge plus, dans l'ombre on avance accroupi
+      if (hideCurtain) p.vx = 0;
       else {
         p.vx = mv * (p.crouch ? PH.run * 0.45 : PH.run); if (mv) p.face = mv;
         if (!p.crouch && pressed.slide && p.ground) { p.sliding = true; p.slideT = 0.42; p.h = 14; p.y += 14; p.vx = p.face * PH.slide; ev.slide = true; }

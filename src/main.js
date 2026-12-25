@@ -1,5 +1,5 @@
 import { T, VW, DT, VERSION } from './core/config.js';
-import { createInput } from './input/input.js';
+import { createInput, DEFAULT_KEYS, rebind } from './input/input.js';
 import { buildClub } from './level/club.js';
 import { buildStreet } from './level/street.js';
 import { buildMetro, laserHits } from './level/metro.js';
@@ -20,7 +20,11 @@ const NAMES = LEVELS.map((f) => f().name);
 const $ = (id) => document.getElementById(id);
 const storage = (() => { try { return window.localStorage; } catch (e) { return { getItem: () => null, setItem() {} }; } })();
 const save = load(storage);
-const input = createInput(document, window);
+let keys = save.keys || DEFAULT_KEYS, waitingKey = null;
+const input = createInput(document, window, keys);
+const AWARE = { easy: 0.6, normal: 1, hard: 1.5 };
+const KEY_LABELS = { l: 'Gauche', r: 'Droite', d: 'Bas (cacher, s\'accroupir)', jump: 'Saut, monter', slide: 'Glissade', act: 'Action', dance: 'Danse', pause: 'Pause' };
+const keyName = (c) => ({ ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: 'Espace', ShiftLeft: 'Maj gauche', ShiftRight: 'Maj droite', Escape: 'Échap' })[c] || c.replace(/^Key|^Digit/, '');
 const renderer = createRenderer($('cv'), document);
 if (!OUTFITS[save.outfit]) save.outfit = 'scene';
 renderer.setOutfit(save.outfit);
@@ -30,7 +34,7 @@ let toastT = 0;
 const say = (t) => { $('toast').textContent = t; $('toast').hidden = false; toastT = 1.8; };
 
 function loadLevel(i) {
-  game.idx = i; game.level = LEVELS[i]();
+  game.idx = i; game.level = LEVELS[i](); game.level.aware = AWARE[save.settings.difficulty] || 1; game.startScore = game.score;
   renderer.setLevel(game.level);
   game.guards = game.level.guards.map(makeGuard);
   game.cams = game.level.cams.map((c, n) => ({ ...c, ph: n * 1.7, ang: Math.PI / 2, aw: 0, cool: 0, sees: false }));
@@ -63,8 +67,11 @@ function finish() {
   const record = game.score > save.best, last = game.idx === LEVELS.length - 1;
   save.unlocked = Math.max(save.unlocked || 0, Math.min(game.idx + 1, LEVELS.length - 1));
   if (last) { save.cleared = true; if (!save.bestTime || game.time < save.bestTime) save.bestTime = Math.round(game.time); }
+  const secret = !game.level.gold.on, medal = !game.alarms && secret ? 3 : !game.alarms || secret ? 2 : 1, gained = game.score - (game.startScore || 0);
+  const old = (save.levels || {})[game.idx] || { best: 0, time: 0, medal: 0 };
+  save.levels = { ...(save.levels || {}), [game.idx]: { best: Math.max(old.best, gained), time: old.time ? Math.min(old.time, Math.round(game.time)) : Math.round(game.time), medal: Math.max(old.medal, medal) } };
   persist(); game.state = 'result'; audio.music(false); audio.sfx('win');
-  ui.show('result', { base, timeBonus, ghost, health, time: game.time, score: game.score, record, secret: !game.level.gold.on, name: game.level.name, next: !last });
+  ui.show('result', { medal, base, timeBonus, ghost, health, time: game.time, score: game.score, record, secret: !game.level.gold.on, name: game.level.name, next: !last });
 }
 function simulate(inp, dt) {
   const { level: L, p, boss } = game, ev = {};
@@ -139,7 +146,7 @@ function simulate(inp, dt) {
     m.ang = Math.PI / 2 + Math.sin(game.time * 0.8 + m.ph) * 0.8;
     if (m.cool > 0) { m.cool -= dt; m.sees = false; continue; }
     m.sees = canSee(L, m.x, m.y, m.ang, 0.28, 104, p);
-    m.aw = m.sees ? m.aw + 1.2 * dt : Math.max(0, m.aw - 0.4 * dt);
+    m.aw = m.sees ? m.aw + 1.2 * (L.aware || 1) * dt : Math.max(0, m.aw - 0.4 * dt);
     if (m.aw >= 1) {
       m.aw = 0; m.cool = 4; callGuards(m.ax != null ? 'Drone : les gardes arrivent' : 'Caméra : les gardes arrivent');
     }
@@ -169,6 +176,8 @@ function hud() {
   $('hGroove').style.width = p.groove + '%';
   const al = Math.max(0, ...game.guards.map((g) => (g.state === 'alert' ? 1 : g.aw)), ...game.cams.map((m) => m.aw));
   $('hAlert').style.width = al * 100 + '%'; $('hAlert').style.background = al > 0.6 ? 'var(--alarm)' : 'var(--gold)';
+  const hint = save.settings.hints && game.state === 'play' && (L.hints || []).find((h) => p.x >= h.x0 && p.x < h.x1);
+  $('hint').hidden = !hint; if (hint) $('hint').textContent = hint.text;
   $('hObj').textContent = boss && boss.active && boss.state !== 'down' ? 'Objectif : sonner Le Chef, puis le frapper (' + boss.hp + ')'
     : game.tapes < L.tapes.length ? 'Objectif : récupérer les bandes' : boss && boss.state !== 'down' ? 'Objectif : passer Le Chef' : 'Objectif : rejoindre la sortie';
 }
@@ -177,10 +186,16 @@ const ui = createUI(document, {
   levels: () => NAMES,
   outfits: () => Object.entries(OUTFITS).map(([id, o]) => ({ id, label: o.label, open: !o.need || !!save[o.need],
     hint: o.need === 'secretFound' ? 'trouve une bande d\'or' : 'termine le niveau 1' })),
-  settings() { audio.volume(save.settings.music, save.settings.sfx); game.lights = save.settings.lights; store(storage, save); },
+  settings() { audio.volume(save.settings.music, save.settings.sfx); game.lights = save.settings.lights; if (game.level) game.level.aware = AWARE[save.settings.difficulty] || 1; store(storage, save); },
+  keys: () => Object.keys(KEY_LABELS).map((id) => ({ id, label: KEY_LABELS[id], keys: (keys[id] || []).map(keyName).join(' · ') || 'aucune', waiting: waitingKey === id })),
   action(a) {
     if (a === 'play') newGame(0);
     else if (a === 'retry') newGame(game.idx);
+    else if (a === 'key:reset') { keys = DEFAULT_KEYS; save.keys = null; input.setKeys(keys); store(storage, save); ui.show('keys'); }
+    else if (a.startsWith('key:')) {
+      waitingKey = a.slice(4); ui.show('keys');
+      input.capture((code) => { if (code) { keys = rebind(keys, waitingKey, code); save.keys = keys; input.setKeys(keys); store(storage, save); } waitingKey = null; ui.show('keys'); });
+    }
     else if (a.startsWith('level:')) newGame(+a.slice(6));
     else if (a.startsWith('outfit:')) { save.outfit = a.slice(7); renderer.setOutfit(save.outfit); store(storage, save); ui.show('outfits'); }
     else if (a === 'next') { loadLevel(game.idx + 1); start(); }

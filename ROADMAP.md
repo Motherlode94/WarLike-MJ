@@ -18,6 +18,10 @@ Fait : Métro Ligne Nuit, lasers, drones, trois tenues, sélection des niveaux, 
 
 Fait : Manoir des Échos, échelles, zones d'ombre, spectres.
 
+## v0.6.0 — confort de jeu (cette version)
+
+Fait : conseils en jeu, difficulté, touches configurables, médailles et records par niveau.
+
 Voir README.md. Restent à valider sur appareils réels : tactile, manette, PWA hors ligne, performances sur téléphone modeste.
 
 ## Prévu, pas commencé
@@ -25,7 +29,7 @@ Voir README.md. Restent à valider sur appareils réels : tactile, manette, PWA 
 - v0.3.0 — danse et capacités : enchaînements au rythme de la musique, nouvelles capacités à coût de groove.
 - Niveaux suivants : studio, laboratoire, toits, concert final.
 - v0.5.0 — nouveaux ennemis, boss supplémentaires.
-- v0.6.0 — médailles, difficultés, tenues supplémentaires.
+- Tenues supplémentaires.
 - v0.7.0 — campagne complète en huit niveaux, concert final (quatre niveaux existent).
 - v0.8.0 — défis, records détaillés, replays.
 - v0.9.0 — éditeur de niveaux.
@@ -34,5 +38,4 @@ Voir README.md. Restent à valider sur appareils réels : tactile, manette, PWA 
 
 ## Manques connus
 
-- Touches du clavier non configurables.
 - Un seul thème musical, décliné en trois variantes de tempo et de hauteur.

@@ -51,7 +51,7 @@ export function updateGuard(g, level, p, dt, ev) {
   const e = eyeOf(g);
   g.sees = canSee(level, e.x, e.y, e.ang, VISION.half, VISION.range, p);
   const pc = p.x + p.w / 2, gc = g.x + g.w / 2;
-  if (g.sees) { g.aw = Math.min(1, g.aw + (Math.abs(pc - gc) < 44 ? 3 : 1.3) * dt); g.tx = pc; g.lost = 0; }
+  if (g.sees) { g.aw = Math.min(1, g.aw + (Math.abs(pc - gc) < 44 ? 3 : 1.3) * (level.aware || 1) * dt); g.tx = pc; g.lost = 0; }
   else if (p.noise > 0 && !p.hidden && g.state !== 'alert' && Math.hypot(pc - gc, p.y + p.h - g.y - g.h) < p.noise) {
     // Ouïe : un bruit proche éveille le soupçon sans jamais suffire à déclencher l'alerte.
     g.tx = pc; g.heard = true;

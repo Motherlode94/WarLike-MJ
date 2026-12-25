@@ -23,9 +23,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-o
 
 .stage{position:relative;flex:1 1 auto;min-height:0;background:#0d0718}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
-.obj,.toast,.fps{position:absolute;margin:0;font-family:var(--display);font-size:9px;pointer-events:none;padding:5px 8px;background:rgba(13,7,24,.8)}
+.obj,.toast,.fps,.hint{position:absolute;margin:0;font-family:var(--display);font-size:9px;pointer-events:none;padding:5px 8px;background:rgba(13,7,24,.8)}
 .obj{left:8px;top:8px;color:var(--dim)}
-.toast{left:50%;top:34px;transform:translateX(-50%);color:var(--gold);white-space:nowrap}
+.hint{left:8px;top:30px;right:8px;font-family:var(--body)!important;font-size:14px!important;color:var(--ink);background:rgba(13,7,24,.6)!important;width:fit-content;max-width:calc(100% - 16px)}
+.toast{left:50%;top:62px;transform:translateX(-50%);color:var(--gold);white-space:nowrap}
 .fps{right:8px;top:8px;color:var(--teal)}
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(13,7,24,.82);overflow:auto}
 .overlay[hidden]{display:none}
@@ -41,6 +42,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-o
 .panel button:active{transform:translateY(2px)}
 .panel label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px;text-align:left}
 .panel input[type=range]{flex:1;max-width:200px;accent-color:var(--pink)}
+.panel select{font:inherit;color:var(--ink);background:var(--wall);border:2px solid var(--edge);padding:4px 8px}
+.panel .rows{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;text-align:left;font-size:15px}
+.panel .rows button{min-width:130px;padding:8px 10px}
 .panel input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal);flex:none}
 
 .pad{display:none;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px 14px;touch-action:none}
@@ -59,10 +63,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-o
 @media (hover:none) and (orientation:landscape),(pointer:coarse) and (orientation:landscape){
   .hud{padding:3px 16px;gap:2px 12px}
   .hud h1{display:none}
-  .pad{position:absolute;left:0;right:0;bottom:0;pointer-events:none;padding:6px 16px 10px}
+  .pad{position:absolute;left:0;right:0;bottom:0;pointer-events:none;padding:6px 8px 10px 16px}
+  .btns{gap:6px}
   .stick,.btns button{pointer-events:auto;opacity:.75}
   .stick{width:96px;height:96px}
-  .btns button{width:54px;height:54px}
+  .btns button{width:48px;height:48px}
 }
 
 .panel button:disabled{opacity:.45;cursor:default}

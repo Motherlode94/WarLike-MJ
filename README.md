@@ -25,6 +25,14 @@ Puis ouvrir http://localhost:8080. Ajouter `?fps` à l'adresse pour afficher le 
 | Pause | Échap | Start | bouton II |
 | Menus | bas pour changer de bouton, Espace ou Entrée pour valider | bas, A | toucher |
 
+## Contenu de la v0.6.0
+
+- Conseils affichés pendant le premier niveau, selon l'endroit où se trouve Dex (désactivables).
+- Difficulté réglable : Tranquille, Normale, Corsée. Elle change la vitesse à laquelle gardes et caméras repèrent Dex.
+- Touches du clavier configurables, avec retour aux touches par défaut.
+- Médailles par niveau : bronze (terminé), argent (aucune alerte ou bande d'or), or (les deux). Meilleur score et meilleur temps par niveau dans les records.
+- Boutons tactiles réduits en paysage pour ne plus recouvrir l'image.
+
 ## Contenu de la v0.5.0
 
 - Niveau 4, « Manoir des Échos » : deux étages reliés par trois échelles, pièces fermées par des murs, passage secret dans un mur.
@@ -88,13 +96,14 @@ npm run reach    # exploration automatique des niveaux (environ 30 s)
 
 | Type | État |
 | --- | --- |
-| Automatisés (Node, 39 tests) : collisions, glissade, accroupissement, sauts, échelles, zones d'ombre, plateformes mobiles, lasers, spectres, vision, ouïe et états des gardes, distraction, boss, intégrité des quatre niveaux, sauvegarde | exécutés, tous réussis |
+| Automatisés (Node, 43 tests, dont les entrées clavier et la difficulté) : collisions, glissade, accroupissement, sauts, échelles, zones d'ombre, plateformes mobiles, lasers, spectres, vision, ouïe et états des gardes, distraction, boss, intégrité des quatre niveaux, sauvegarde | exécutés, tous réussis |
 | Navigateur émulé, PC (Chromium sans écran, 900 × 560) : chargement, lancement d'une partie, déplacement, 60 images par seconde | une exécution en v0.1.0, sans erreur de script |
 | Navigateur émulé, téléphone en portrait (412 × 800, tactile simulé) : joystick maintenu et bouton ACTION appuyés en même temps, accroupissement | une exécution en v0.2.0, sans erreur de script |
 | Appareils physiques (téléphone Android, tablette, manette réelle) | **non faits** |
 | Navigateur émulé, v0.4.2 : mode hors ligne (rechargement réseau coupé, 22 fichiers en cache) | une exécution, le menu et le jeu se chargent |
 | Navigateur émulé, v0.4.2 : manette simulée (démarrage au bouton A, manche, saut, glissade, danse, pause) | une exécution, toutes les commandes répondent ; le lancer de disque n'a pas été confirmé dans cet essai |
-| Navigateur émulé, v0.4.2 : téléphone en paysage (800 × 360), processeur ralenti 4 fois | 60 images par seconde ; les boutons de droite recouvrent le bord de l'image sur 21 pixels |
+| Navigateur émulé, v0.4.2 : téléphone en paysage (800 × 360), processeur ralenti 4 fois | 60 images par seconde |
+| Navigateur émulé, v0.6.0 : réglage de la difficulté, réaffectation du saut sur une autre touche puis saut avec cette touche, conseil affiché au départ, boutons tactiles en paysage hors de l'image | une exécution, sans erreur de script |
 | Navigateur émulé, v0.4.2 : reprise d'une partie en cours après rechargement de la page hébergée | une exécution, niveau, score, vies, bandes et boss retrouvés |
 | Manette réelle, installation PWA sur un vrai téléphone | **non vérifiées** |
 | Navigateur émulé, PC, niveau 2 : chargement, décor, activation du boss dans l'arène | une exécution en v0.3.0, sans erreur de script ; la montée en monte-charge n'y a pas été confirmée (elle l'est par un test automatisé) |

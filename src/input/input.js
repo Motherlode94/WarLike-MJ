@@ -1,13 +1,26 @@
 // Clavier (touches physiques : WASD = ZQSD en AZERTY), manette (Gamepad API) et tactile multitouch.
 const NAMES = ['l', 'r', 'd', 'jump', 'slide', 'act', 'dance', 'pause'];
-const KEY = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowDown: 'd', KeyS: 'd', Space: 'jump', ArrowUp: 'jump', KeyW: 'jump',
-  ShiftLeft: 'slide', ShiftRight: 'slide', KeyV: 'slide', KeyX: 'act', KeyE: 'act', KeyC: 'dance', KeyF: 'dance', Escape: 'pause', KeyP: 'pause' };
+export const DEFAULT_KEYS = { l: ['ArrowLeft', 'KeyA'], r: ['ArrowRight', 'KeyD'], d: ['ArrowDown', 'KeyS'], jump: ['Space', 'ArrowUp', 'KeyW'],
+  slide: ['ShiftLeft', 'ShiftRight', 'KeyV'], act: ['KeyX', 'KeyE'], dance: ['KeyC', 'KeyF'], pause: ['Escape', 'KeyP'] };
+// Affecte une touche à une action : elle remplace les touches de cette action et quitte les autres.
+export function rebind(keys, action, code) {
+  const out = {};
+  for (const n of NAMES) out[n] = (keys[n] || []).filter((c) => c !== code);
+  out[action] = [code];
+  return out;
+}
 
-export function createInput(doc, win) {
+export function createInput(doc, win, keys) {
   const kb = {}, touch = {}, pad = {}, held = {}, pressed = {}, prev = {};
+  let KEY = {}, cap = null;
+  const setKeys = (b) => { KEY = {}; for (const n of NAMES) for (const c of b[n] || []) KEY[c] = n; for (const n of NAMES) kb[n] = 0; };
+  setKeys(keys || DEFAULT_KEYS);
   // Dans un champ de réglage (curseur, case), les touches gardent leur rôle habituel.
   const inField = (e) => e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT');
-  win.addEventListener('keydown', (e) => { const n = KEY[e.code]; if (n && !inField(e)) { kb[n] = 1; e.preventDefault(); } });
+  win.addEventListener('keydown', (e) => {
+    if (cap) { e.preventDefault(); const f = cap; cap = null; f(e.code === 'Escape' ? null : e.code); return; }
+    const n = KEY[e.code]; if (n && !inField(e)) { kb[n] = 1; e.preventDefault(); }
+  });
   win.addEventListener('keyup', (e) => { const n = KEY[e.code]; if (n) kb[n] = 0; });
   win.addEventListener('blur', () => { for (const n of NAMES) kb[n] = touch[n] = 0; });
 
@@ -47,6 +60,8 @@ export function createInput(doc, win) {
     }
   }
   return {
+    setKeys,
+    capture(f) { cap = f; },                    // la prochaine touche enfoncée est transmise à f (null si Échap)
     // À appeler une fois par pas de simulation : pressed ne vaut vrai que sur le pas où la touche s'enfonce.
     sample() {
       pollPad();

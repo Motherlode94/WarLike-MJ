@@ -206,9 +206,9 @@ export function createRenderer(cv, doc) {
         R(g, level.sw.x - 4, level.sw.y - 5, 8, 10, '#150c22'); R(g, level.sw.x - 3, level.sw.y - 4, 6, 8, '#55497a');
         R(g, level.sw.x - 1, level.sw.y + (level.switchOn ? 0 : -3), 2, 3, level.switchOn ? '#2fd6c3' : '#ff5a4d');
       }
-      const open = game.exitOpen;
-      R(g, level.exit - 1, floor - 31, 18, 31, '#150c22'); R(g, level.exit + 1, floor - 29, 14, 29, open ? '#2fd6c3' : '#3a2040');
-      R(g, level.exit + 11, floor - 15, 2, 3, '#ffd23f'); R(g, level.exit, floor - 40, 16, 7, '#150c22'); R(g, level.exit + 2, floor - 38, 12, 3, open ? '#9af5e8' : '#ff5a4d');
+      const open = game.exitOpen, ey = level.exitY ?? floor;
+      R(g, level.exit - 1, ey - 31, 18, 31, '#150c22'); R(g, level.exit + 1, ey - 29, 14, 29, open ? '#2fd6c3' : '#3a2040');
+      R(g, level.exit + 11, ey - 15, 2, 3, '#ffd23f'); R(g, level.exit, ey - 40, 16, 7, '#150c22'); R(g, level.exit + 2, ey - 38, 12, 3, open ? '#9af5e8' : '#ff5a4d');
       for (const m of level.movers) {            // plateformes mobiles
         const mx = Math.round(m.px + (m.x - m.px) * alpha), my = Math.round(m.py + (m.y - m.py) * alpha);
         R(g, mx - 1, my - 1, m.w + 2, 8, '#150c22'); R(g, mx, my, m.w, 6, '#8a8fb0'); R(g, mx, my, m.w, 1, '#ffffff');

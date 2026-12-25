@@ -2,7 +2,7 @@
 
 Jeu d'arcade original de plateforme et d'infiltration en 2D, pixel art 16 bits, jouable dans le navigateur sur PC, Android et tablette.
 
-Le héros, **Dex**, est un personnage original créé pour ce projet : un danseur au casque audio qui s'infiltre dans le Club Minuit, la Rue des Néons, le métro de nuit, un manoir, un studio de tournage puis un laboratoire pour récupérer des bandes volées. Les sprites, les décors, la musique et le code sont originaux ; le jeu ne représente aucune personne réelle et ne reprend aucun jeu existant.
+Le héros, **Dex**, est un personnage original créé pour ce projet : un danseur au casque audio qui s'infiltre dans le Club Minuit, la Rue des Néons, le métro de nuit, un manoir, un studio de tournage, un laboratoire, les toits et enfin la Grande Scène pour récupérer des bandes volées. Les sprites, les décors, la musique et le code sont originaux ; le jeu ne représente aucune personne réelle et ne reprend aucun jeu existant.
 
 ## Jouer
 
@@ -24,6 +24,13 @@ Puis ouvrir http://localhost:8080. Ajouter `?fps` à l'adresse pour afficher le 
 | Danser (40 de groove) | C | Y | DANSE |
 | Pause | Échap | Start | bouton II |
 | Menus | bas pour changer de bouton, Espace ou Entrée pour valider | bas, A | toucher |
+
+## Contenu de la v0.9.0
+
+La campagne compte maintenant ses huit niveaux.
+
+- Niveau 7, « Toits de Minuit » : six immeubles séparés par le vide, nacelles mobiles, corniche cachée. Tomber coûte un point de santé et ramène au dernier appui.
+- Niveau 8, « Grande Scène » : coulisses, puis une salle où Le Chef revient sous l'œil d'une Sentinelle. Il faut éteindre l'une et mettre l'autre hors jeu.
 
 ## Contenu de la v0.8.0
 
@@ -107,7 +114,7 @@ npm run reach    # exploration automatique des niveaux (environ 30 s)
 
 | Type | État |
 | --- | --- |
-| Automatisés (Node, 47 tests, dont les entrées clavier, la difficulté, les tapis roulants, les portails, les dalles et la Sentinelle) : collisions, glissade, accroupissement, sauts, échelles, zones d'ombre, plateformes mobiles, lasers, spectres, vision, ouïe et états des gardes, distraction, boss, intégrité des quatre niveaux, sauvegarde | exécutés, tous réussis |
+| Automatisés (Node, 50 tests, dont les entrées clavier, la difficulté, les tapis roulants, les portails, les dalles et la Sentinelle) : collisions, glissade, accroupissement, sauts, échelles, zones d'ombre, plateformes mobiles, lasers, spectres, vision, ouïe et états des gardes, distraction, boss, intégrité des quatre niveaux, sauvegarde | exécutés, tous réussis |
 | Navigateur émulé, PC (Chromium sans écran, 900 × 560) : chargement, lancement d'une partie, déplacement, 60 images par seconde | une exécution en v0.1.0, sans erreur de script |
 | Navigateur émulé, téléphone en portrait (412 × 800, tactile simulé) : joystick maintenu et bouton ACTION appuyés en même temps, accroupissement | une exécution en v0.2.0, sans erreur de script |
 | Appareils physiques (téléphone Android, tablette, manette réelle) | **non faits** |
@@ -118,7 +125,8 @@ npm run reach    # exploration automatique des niveaux (environ 30 s)
 | Navigateur émulé, v0.4.2 : reprise d'une partie en cours après rechargement de la page hébergée | une exécution, niveau, score, vies, bandes et boss retrouvés |
 | Manette réelle, installation PWA sur un vrai téléphone | **non vérifiées** |
 | Navigateur émulé, PC, niveau 2 : chargement, décor, activation du boss dans l'arène | une exécution en v0.3.0, sans erreur de script ; la montée en monte-charge n'y a pas été confirmée (elle l'est par un test automatisé) |
-| Exploration automatique (`npm run reach`) : tous les déplacements possibles de Dex avec la vraie physique, gardes et boss ignorés | chaque bande, bande d'or, interrupteur, repère et sortie et console des six niveaux est atteignable |
+| Exploration automatique (`npm run reach`) : tous les déplacements possibles de Dex avec la vraie physique, gardes et boss ignorés | chaque bande, bande d'or, interrupteur, repère et sortie et console des huit niveaux est atteignable |
+| Navigateur émulé, PC, v0.9.0 : chute dans le vide au niveau 7 (un point de santé perdu, retour sur le toit), salle finale avec les deux boss actifs | une exécution, sans erreur de script |
 | Navigateur émulé, PC, v0.8.0 : salle de la Sentinelle, activation d'une console au clavier, objectif mis à jour | une exécution, sans erreur de script |
 | Navigateur émulé, PC, v0.7.0 : lancement du niveau 5, décor et tapis roulant affichés | une exécution, sans erreur de script |
 | Navigateur émulé, PC, v0.5.0 : lancement du niveau 4, Dex accroupi et caché dans une zone d'ombre | une exécution, sans erreur de script |

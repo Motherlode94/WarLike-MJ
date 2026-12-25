@@ -7,6 +7,8 @@ import { OUTFITS } from './render/sprites.js';
 import { buildManor } from './level/manor.js';
 import { buildStudio } from './level/studio.js';
 import { buildLab, zapHits } from './level/lab.js';
+import { buildRoofs } from './level/roofs.js';
+import { buildFinale } from './level/finale.js';
 import { makeSentinel, updateSentinel } from './ai/sentinel.js';
 import { makeGhost, updateGhost, banish } from './ai/ghost.js';
 import { makePlayer, updatePlayer } from './player/player.js';
@@ -18,7 +20,7 @@ import { audio } from './audio/audio.js';
 import { load, store } from './save/save.js';
 import { createUI, fmtTime } from './ui/ui.js';
 
-const LEVELS = [buildClub, buildStreet, buildMetro, buildManor, buildStudio, buildLab];
+const LEVELS = [buildClub, buildStreet, buildMetro, buildManor, buildStudio, buildLab, buildRoofs, buildFinale];
 const NAMES = LEVELS.map((f) => f().name);
 const $ = (id) => document.getElementById(id);
 const storage = (() => { try { return window.localStorage; } catch (e) { return { getItem: () => null, setItem() {} }; } })();
@@ -45,7 +47,7 @@ function loadLevel(i) {
   game.ghosts = (game.level.ghosts || []).map(makeGhost);
   game.sentinel = game.level.sentinel ? makeSentinel(game.level.sentinel) : null;
   game.p = makePlayer(game.level.spawn.x, game.level.spawn.y);
-  game.time = 0; game.tapes = 0; game.cp = -1; game.alarms = 0; game.disc = null; game.ring = 0; game.exitOpen = false; game.cam.x = game.cam.px = 0;
+  game.safe = null; game.time = 0; game.tapes = 0; game.cp = -1; game.alarms = 0; game.disc = null; game.ring = 0; game.exitOpen = false; game.cam.x = game.cam.px = 0;
 }
 function newGame(i) { game.score = 0; game.lives = 3; loadLevel(i); start(); }
 function start() { game.state = 'play'; ui.hide(); audio.unlock(save.settings); audio.music(true, game.idx); }
@@ -83,6 +85,14 @@ function simulate(inp, dt) {
   game.time += dt;
   updateMovers(L, dt);
   updatePlayer(p, inp, L, dt, ev);
+  if (L.pits) {                                // le vide : on perd un point de santé et on revient au dernier appui
+    if (p.ground && !p.on && p.y + p.h < L.h * T - 2) game.safe = { x: p.x, y: p.y + p.h - 28 };
+    else if (p.y + p.h >= L.h * T - 1 && game.safe) {
+      hurt({ x: p.x });
+      if (game.p !== p || game.state !== 'play') return;
+      Object.assign(p, { x: game.safe.x, px: game.safe.x, y: game.safe.y, py: game.safe.y, h: 28, crouch: false, sliding: false, vx: 0, vy: 0, on: null }); say('Tombé dans le vide');
+    }
+  }
   const pc = p.x + p.w / 2;
   if (ev.jump) { audio.sfx(ev.jump === 2 ? 'jump2' : 'jump'); if (ev.jump === 2) renderer.burst(pc, p.y + p.h, '#9af5e8', 6); }
   if (ev.land) renderer.burst(pc, p.y + p.h - 1, '#c9c2e8', 4, true);
@@ -179,7 +189,7 @@ function simulate(inp, dt) {
   p.groove = Math.min(100, p.groove + 3 * dt);
   L.checkpoints.forEach((c, i) => { if (i > game.cp && p.x > c.x && Math.abs(p.y - c.y) < 40) { game.cp = i; say('Repère atteint'); } });
   game.exitOpen = game.tapes === L.tapes.length && (!boss || boss.state === 'down') && (!sn || sn.down);
-  if (game.exitOpen && p.ground && Math.abs(pc - L.exit - 8) < 9 && Math.abs(p.y + p.h - (L.h - 1) * T) < 2) finish();
+  if (game.exitOpen && p.ground && Math.abs(pc - L.exit - 8) < 9 && Math.abs(p.y + p.h - (L.exitY ?? (L.h - 1) * T)) < 2) finish();
   game.cam.px = game.cam.x;
   const want = Math.max(0, Math.min(L.w * T - VW, pc - VW / 2 + p.face * 30));
   game.cam.x += (want - game.cam.x) * Math.min(1, dt * 6);

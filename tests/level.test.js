@@ -10,7 +10,9 @@ import { makeGhost, updateGhost, banish } from '../src/ai/ghost.js';
 import { buildStudio } from '../src/level/studio.js';
 import { buildLab, zapOn, zapHits } from '../src/level/lab.js';
 import { makeSentinel, updateSentinel } from '../src/ai/sentinel.js';
-const ALL = [buildClub, buildStreet, buildMetro, buildManor, buildStudio, buildLab];
+import { buildRoofs } from '../src/level/roofs.js';
+import { buildFinale } from '../src/level/finale.js';
+const ALL = [buildClub, buildStreet, buildMetro, buildManor, buildStudio, buildLab, buildRoofs, buildFinale];
 import { boxHits, solidAt } from '../src/physics/physics.js';
 import { makePlayer, updatePlayer } from '../src/player/player.js';
 
@@ -20,7 +22,9 @@ test('aucun objet ni point de départ n\'est dans un mur', () => {
     for (const o of [...L.tapes, ...L.notes, L.gold, ...(L.sw ? [L.sw] : [])]) assert.equal(solidAt(L, Math.floor(o.x / T), Math.floor(o.y / T)), false, L.name + JSON.stringify(o));
     for (const c of L.checkpoints) { assert.equal(boxHits(L, c.x, c.y, 10, 28), false); assert.equal(boxHits(L, c.x, c.y + 2, 10, 28), true, 'repère posé sur un sol'); }
     for (const h of L.hides) assert.equal(solidAt(L, Math.floor(h.x / T), Math.floor(h.y / T)), true, 'rideau posé sur un sol');
-    assert.equal(boxHits(L, L.exit, (L.h - 1) * T - 28, 10, 28), false);
+    const ey = L.exitY ?? (L.h - 1) * T;
+    assert.equal(boxHits(L, L.exit, ey - 28, 10, 28), false); assert.equal(boxHits(L, L.exit, ey - 26, 10, 28), true, L.name + ' : sortie posée sur un sol');
+    for (const c of L.consoles || []) assert.equal(solidAt(L, Math.floor(c.x / T), Math.floor(c.y / T)), false);
     if (L.boss) assert.equal(boxHits(L, L.boss.x, L.boss.y, 20, 32), false);
   }
   assert.equal(buildClub().tapes.length, 8); assert.equal(buildStreet().tapes.length, 6);
@@ -187,4 +191,27 @@ test('labo : la Sentinelle voit Dex à découvert, pas à l\'ombre accroupi, et 
   for (let i = 0; i < 60; i++) { updateSentinel(a, L, hid, 0, DT, {}); updateSentinel(b, L, hid, 2, DT, {}); }
   assert.ok(b.t > a.t, 'les consoles l\'accélèrent');
   s.down = true; ev = {}; for (let i = 0; i < 300; i++) updateSentinel(s, L, open, 3, DT, ev); assert.equal(ev.zap, undefined);
+});
+
+test('toits : entre les immeubles il n\'y a pas de sol, et on y tombe jusqu\'en bas', () => {
+  const L = buildRoofs();
+  for (let i = 0; i < L.roofs.length - 1; i++) for (let x = L.roofs[i][1] + 1; x < L.roofs[i + 1][0]; x++) assert.equal(solidAt(L, x, 13), false, 'vide en colonne ' + x);
+  const p = makePlayer(16 * T, 6 * T); play(p, L, [[120]]);
+  assert.ok(p.y + p.h >= L.h * T - 1, 'au fond du vide');
+});
+test('toits : le premier vide se saute, le plus large se traverse en nacelle', () => {
+  const L = buildRoofs(), p = makePlayer(13 * T, 10 * T - 28);
+  play(p, L, [[5], [1, 'r', 'jump'], [60, 'r'], [10]]);
+  assert.equal(p.y + p.h, 10 * T); assert.ok(p.x > 18 * T, 'x=' + p.x);
+  const q = makePlayer(72 * T, 9 * T - 28); L.movers[1].t = 0;
+  play(q, L, [[5]]); assert.ok(q.on, 'sur la nacelle');
+  let n = 0; while (q.x < 77 * T && n++ < 600) play(q, L, [[1]]);
+  play(q, L, [[40, 'r'], [10]]);
+  assert.equal(q.y + q.h, 9 * T, 'arrivé sur le toit suivant, x=' + q.x); assert.ok(q.x > 79 * T - 10);
+});
+test('finale : la salle réunit Le Chef, la Sentinelle et trois consoles', () => {
+  const L = buildFinale();
+  assert.ok(L.boss && L.sentinel); assert.equal(L.consoles.length, 3);
+  assert.equal(boxHits(L, L.boss.x, L.boss.y, 20, 32), false);
+  for (const c of L.consoles) assert.ok(c.x > L.sentinel.arena);
 });

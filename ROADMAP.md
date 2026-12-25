@@ -30,15 +30,18 @@ Fait : Studio 9, tapis roulants, second thème musical.
 
 Fait : Labo Zéro, portails, dalles électrifiées, la Sentinelle.
 
+## v0.9.0 — niveaux 7 et 8, campagne complète (cette version)
+
+Fait : Toits de Minuit, Grande Scène, règle du vide. Les huit niveaux existent ; aucun n'a encore été joué en entier par une personne.
+
 Voir README.md. Restent à valider sur appareils réels : tactile, manette, PWA hors ligne, performances sur téléphone modeste.
 
 ## Prévu, pas commencé
 
 - v0.3.0 — danse et capacités : enchaînements au rythme de la musique, nouvelles capacités à coût de groove.
-- Niveaux suivants : toits, concert final.
 - v0.5.0 — nouveaux ennemis, boss supplémentaires.
 - Tenues supplémentaires.
-- v0.7.0 — campagne complète en huit niveaux, concert final (six niveaux existent).
+- Équilibrage de la campagne à partir de retours de jeu ; boss final dédié.
 - v0.8.0 — défis, records détaillés, replays.
 - v0.9.0 — éditeur de niveaux.
 - v0.10.0 — événements saisonniers.

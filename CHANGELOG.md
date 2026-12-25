@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.9.0
+
+- Niveau 7 « Toits de Minuit » et règle du vide.
+- Niveau 8 « Grande Scène » : Le Chef et la Sentinelle ensemble.
+- La sortie peut être placée à n'importe quelle hauteur.
+- 50 tests automatisés, exploration des huit niveaux.
+
 ## 0.8.0
 
 - Niveau 6 « Labo Zéro », portails et dalles électrifiées.
